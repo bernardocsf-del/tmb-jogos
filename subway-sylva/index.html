@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
   </div>
 
   <div class="screen" id="s-title">
-    <h1 class="logo"><img id="logo-img" src="logo.webp" alt="Subway Sylva" width="1100" height="662"></h1>
+    <h1 class="logo"><img id="logo-img" src="logo.webp" alt="Subway Sylva" width="1100" height="625"></h1>
     <div class="bottom">
       <p class="tagline">Corra pela orla do Rio e junte os ingredientes da cerveja.</p>
       <div class="row">
@@ -320,6 +320,11 @@ function drawWorld(c) {
   for (let y = Math.ceil(hy) + 1; y < h; y++) { const p = (y - hy) / span, z = D / p - D; if (z > Z_FAR) continue;
     const v = (((z + G.dist) % TEX_LEN) + TEX_LEN) % TEX_LEN, rows = clamp((D / (p * p) / span) / TEX_LEN * T.height, 1, T.height / 6), sy0 = Math.min(v / TEX_LEN * T.height, T.height - rows), k = view.u * p;
     c.drawImage(T, 0, sy0, T.width, rows, view.cx + TEX_X0 * k, y, (TEX_X1 - TEX_X0) * k, 1.6); }
+  // a painted bicycle mark in the middle lane every so often, laid flat on the ground in strips so it recedes with the path
+  const M = bikeMark(), ML = 2.6, MW = 0.84, N = 26;
+  for (let i = Math.floor(G.dist / MARK_GAP); i * MARK_GAP - G.dist < Z_FAR; i++) { const z0 = i * MARK_GAP + 20 - G.dist; if (z0 + ML < -D + 1.5 || z0 > Z_FAR) continue;
+    for (let j = 0; j < N; j++) { const za = z0 + ML * j / N, zb = z0 + ML * (j + 1) / N; if (za < -D + 1.3) continue; const ya = sy(0, za), yb = sy(0, zb), k = view.u * pz((za + zb) / 2);
+      c.drawImage(M, 0, M.height * (1 - (j + 1) / N), M.width, M.height / N, view.cx - MW / 2 * k, yb, MW * k, ya - yb + 0.6); } }
   // distance haze
   const hz = c.createLinearGradient(0, hy, 0, hy + (view.py - hy) * 0.3); hz.addColorStop(0, 'rgba(190,228,246,.85)'); hz.addColorStop(1, 'rgba(190,228,246,0)'); c.fillStyle = hz; c.fillRect(0, hy, w, (view.py - hy) * 0.3);
 }
@@ -345,12 +350,15 @@ function roadTex() {
       else col = CURB;
       d[o] = col[0] * jit; d[o + 1] = col[1] * jit; d[o + 2] = col[2] * jit; d[o + 3] = 255; } }
   k.putImageData(img, 0, 0);
-  // painted bicycle marks in the middle lane; stretched lengthwise, as real road markings are, so they read at a shallow angle
-  const ux = W / SPAN, uy = H / TEX_LEN; k.strokeStyle = 'rgba(240,237,228,.92)'; k.lineCap = 'round'; k.lineJoin = 'round';
-  for (const v0 of [3, 9]) { k.save(); k.translate((0 - TEX_X0) * ux, v0 * uy); k.scale(ux, -uy * 3.2); k.lineWidth = 0.045;
-    k.beginPath(); k.arc(-0.2, 0, 0.13, 0, 7); k.moveTo(0.33, 0); k.arc(0.2, 0, 0.13, 0, 7);
-    k.moveTo(-0.2, 0); k.lineTo(-0.06, 0.2); k.lineTo(0.14, 0.2); k.lineTo(0.2, 0); k.moveTo(-0.2, 0); k.lineTo(0, 0); k.lineTo(0.14, 0.2); k.moveTo(-0.1, 0.2); k.lineTo(-0.02, 0.2); k.moveTo(0.14, 0.2); k.lineTo(0.17, 0.27); k.lineTo(0.1, 0.27); k.stroke(); k.restore(); }
   return (TEX = t);
+}
+const MARK_GAP = 70; let MARK = null;
+function bikeMark() {
+  if (MARK) return MARK; const t = document.createElement('canvas'); t.width = 168; t.height = 520; const k = t.getContext('2d');
+  k.strokeStyle = 'rgba(240,237,228,.9)'; k.lineCap = 'round'; k.lineJoin = 'round'; k.translate(84, 330); k.scale(190, -190 * 2.6); k.lineWidth = 0.05;   // stretched lengthwise, as real road markings are
+  k.beginPath(); k.arc(-0.2, 0, 0.13, 0, 7); k.moveTo(0.33, 0); k.arc(0.2, 0, 0.13, 0, 7);
+  k.moveTo(-0.2, 0); k.lineTo(-0.06, 0.2); k.lineTo(0.14, 0.2); k.lineTo(0.2, 0); k.moveTo(-0.2, 0); k.lineTo(0, 0); k.lineTo(0.14, 0.2); k.moveTo(-0.1, 0.2); k.lineTo(-0.02, 0.2); k.moveTo(0.14, 0.2); k.lineTo(0.17, 0.27); k.lineTo(0.1, 0.27); k.stroke();
+  return (MARK = t);
 }
 // The keg with its label baked in, at several sizes, so the wording scales with distance instead of popping in up close.
 let KEGS = null;
@@ -360,26 +368,33 @@ function kegMips() {
   const pw = W * 0.9, ph = H * 0.42, px = (W - pw) / 2, py = H * 0.3; k.fillStyle = '#17120d'; k.beginPath(); k.roundRect(px - 5, py - 5, pw + 10, ph + 10, 16); k.fill(); k.fillStyle = '#f2c84b'; k.beginPath(); k.roundRect(px, py, pw, ph, 12); k.fill();
   k.fillStyle = '#17120d'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.font = '400 ' + ph * 0.56 + 'px "Lilita One", sans-serif'; k.fillText('CHOPP', W / 2, py + ph * 0.34, pw * 0.92);
   k.font = '400 ' + ph * 0.36 + 'px "Lilita One", sans-serif'; k.fillText('PASTEURIZADO', W / 2, py + ph * 0.77, pw * 0.94);
-  const out = [c0]; while (out[out.length - 1].width > 48) { const p = out[out.length - 1], n = document.createElement('canvas'); n.width = p.width >> 1; n.height = p.height >> 1; const g = n.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(p, 0, 0, n.width, n.height); out.push(n); }
-  return (KEGS = out);
+  return (KEGS = mipChain(c0));
 }
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { KEGS = null; });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { KEGS = null; BANNERS = null; });
 function drawKeg(c, x, z, w, h) {
-  const m = kegMips(); if (!m) return spr(c, 'keg', x, 0, z, w, h); const s = view.u * pz(z), W = w * s, H = h * s, need = W * view.dpr; let i = 0; while (i < m.length - 1 && m[i + 1].width >= need) i++;
-  c.drawImage(m[i], sx(x, z) - W / 2, sy(0, z) - H, W, H);
+  const m = kegMips(); if (!m) return spr(c, 'keg', x, 0, z, w, h); const s = view.u * pz(z), W = w * s, H = h * s;
+  c.drawImage(mipPick(m, W * view.dpr), sx(x, z) - W / 2, sy(0, z) - H, W, H);
 }
 // Buildings along the avenue: [sprite, width, height]. A different one is picked for every plot so the street front never repeats in a row.
 const BLD = [['building', 4.3, 10.7], ['b1', 8.3, 16], ['b2', 6.3, 7.5], ['b3', 11.6, 8.6], ['b4', 6.9, 14.5], ['b5', 7.6, 10], ['b2', 5.4, 6.4], ['b3', 9.8, 7.3]];
 const h01 = i => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
 const bldAt = i => { let k = Math.floor(h01(i * 3 + 1) * BLD.length); const prev = Math.floor(h01((i - 1) * 3 + 1) * BLD.length); if (BLD[k][0] === BLD[prev][0]) k = (k + 3) % BLD.length; return BLD[k]; };
+// Banner panels are painted once, with their wording, and scaled with distance, so the text is there from far away instead of popping in.
+const mipChain = c0 => { const out = [c0]; while (out[out.length - 1].width > 48) { const p = out[out.length - 1], n = document.createElement('canvas'); n.width = p.width >> 1; n.height = p.height >> 1; const g = n.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(p, 0, 0, n.width, n.height); out.push(n); } return out; };
+const mipPick = (m, need) => { let i = 0; while (i < m.length - 1 && m[i + 1].width >= need) i++; return m[i]; };
+let BANNERS = null;
+function bannerMips(span) {
+  if (!BANNERS) BANNERS = {}; if (BANNERS[span]) return BANNERS[span]; const U = 400, W = span * U, H = Math.round(0.77 * U), t = document.createElement('canvas'); t.width = W; t.height = H; const k = t.getContext('2d');
+  k.fillStyle = '#e2412f'; k.fillRect(0, 0, W, H); k.strokeStyle = '#17120d'; k.lineWidth = 0.1 * U; k.strokeRect(0, 0, W, H);
+  k.fillStyle = '#fff'; k.textAlign = 'center'; k.textBaseline = 'middle';
+  if (span === 3) { k.font = '400 ' + H * 0.46 + 'px "Lilita One", sans-serif'; k.fillText('CONTRATO DE EXCLUSIVIDADE', W / 2, H * 0.53, W * 0.93); }
+  else { k.font = '400 ' + H * 0.36 + 'px "Lilita One", sans-serif'; k.fillText('CONTRATO', W / 2, H * 0.32, W * 0.86); k.fillText('EXCLUSIVO', W / 2, H * 0.71, W * 0.86); }
+  return (BANNERS[span] = mipChain(t));
+}
 function drawBanner(c, e) {
   const half = e.span === 3 ? 1.5 : 0.5, x0 = e.lane - half, x1 = e.lane + half, s = view.u * pz(e.z), top = sy(1.75, e.z), bot = sy(0.98, e.z), L = sx(x0, e.z), R = sx(x1, e.z);
   c.fillStyle = '#4b5562'; for (const X of [L, R]) c.fillRect(X - 0.06 * s, top, 0.12 * s, sy(0, e.z) - top);
-  c.fillStyle = '#e2412f'; c.fillRect(L, top, R - L, bot - top); c.strokeStyle = '#17120d'; c.lineWidth = Math.max(1, 0.05 * s); c.strokeRect(L, top, R - L, bot - top);
-  c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; const fs = (bot - top) * (e.span === 3 ? 0.42 : 0.3);
-  if (fs > 5) { c.font = '400 ' + fs + 'px "Lilita One", sans-serif';
-    if (e.span === 3) c.fillText('CONTRATO DE EXCLUSIVIDADE', (L + R) / 2, (top + bot) / 2, (R - L) * 0.94);
-    else { c.fillText('CONTRATO', (L + R) / 2, top + (bot - top) * 0.33, (R - L) * 0.9); c.fillText('EXCLUSIVO', (L + R) / 2, top + (bot - top) * 0.7, (R - L) * 0.9); } }
+  c.drawImage(mipPick(bannerMips(e.span === 3 ? 3 : 1), (R - L) * view.dpr), L, top, R - L, bot - top);
 }
 function shadow(c, x, z, w, a) { const s = view.u * pz(z); c.fillStyle = 'rgba(0,0,0,' + a + ')'; c.beginPath(); c.ellipse(sx(x, z), sy(0, z), w * s / 2, w * s * 0.13, 0, 0, 7); c.fill(); }
 function drawEnt(c, e) {
