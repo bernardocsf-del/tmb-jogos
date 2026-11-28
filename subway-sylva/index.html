@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
   </div>
 
   <div class="screen" id="s-title">
-    <h1 class="logo"><img id="logo-img" src="logo.webp" alt="Subway Sylva" width="1100" height="628"></h1>
+    <h1 class="logo"><img id="logo-img" src="logo.webp" alt="Subway Sylva" width="1100" height="662"></h1>
     <div class="bottom">
       <p class="tagline">Corra pela orla do Rio e junte os ingredientes da cerveja.</p>
       <div class="row">
@@ -107,7 +107,7 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 const $ = id => document.getElementById(id);
 const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
 // Sprites rendered in Canva, packed into one sheet published next to the page.
-const ATLAS = {"run":[0,0,340,561],"jump":[342,0,443,536],"slide":[787,0,503,402],"hop":[0,563,148,253],"malt":[150,563,215,246],"water":[367,563,144,213],"yeast":[513,563,163,258],"cap":[678,563,216,217],"crate":[896,563,229,192],"keg":[0,823,178,206],"palm":[180,823,306,555],"kiosk":[488,823,251,273],"umbrella":[741,823,196,250],"truck":[939,823,194,254],"building":[0,1380,223,556]};
+const ATLAS = {"run":[0,0,340,561],"jump":[342,0,443,536],"slide":[787,0,503,402],"hop":[1292,0,148,253],"malt":[1442,0,215,246],"water":[1659,0,144,213],"yeast":[1805,0,163,258],"cap":[0,563,300,277],"crate":[302,563,229,192],"keg":[533,563,178,206],"palm":[713,563,306,555],"kiosk":[1021,563,251,273],"umbrella":[1274,563,196,250],"truck":[1472,563,194,254],"building":[1668,563,223,556],"b1":[0,1121,442,849],"b2":[444,1121,411,486],"b3":[857,1121,511,376],"b4":[1370,1121,460,961],"b5":[0,2084,348,457],"taxi":[350,2084,295,255],"hatch":[647,2084,221,214],"bus":[870,2084,329,340]};
 const IMG = new Image(); IMG.src = 'sprites.webp';
 const BG = new Image(); BG.src = 'fundo.webp';
 const ok = im => im.complete && im.naturalWidth > 0;
@@ -124,7 +124,7 @@ const SPEED0 = 15, SPEED1 = 31, RAMP = 1400;           // start and top speed (m
 const JUMP_V = 10.2, GRAV = 30, SLIDE_T = 0.62;
 const INGR = ['malt', 'hop', 'water', 'yeast'];
 const INGR_NAME = { malt: 'Malte', hop: 'Lúpulo', water: 'Água', yeast: 'Levedura' };
-const SIZE = { crate: [1.0, 0.84], keg: [0.78, 0.9], truck: [1.04, 1.36], cap: [0.42, 0.42], malt: [0.62, 0.7], hop: [0.44, 0.75], water: [0.46, 0.68], yeast: [0.46, 0.72] };
+const SIZE = { crate: [1.0, 0.84], keg: [0.78, 0.9], truck: [1.04, 1.36], cap: [0.46, 0.425], malt: [0.62, 0.7], hop: [0.44, 0.75], water: [0.46, 0.68], yeast: [0.46, 0.72] };
 
 /* ---------- save ---------- */
 const KEY = 'subway-sylva-v1';
@@ -311,36 +311,67 @@ function drawWorld(c) {
   // sky and the Rio skyline on the horizon
   const g = c.createLinearGradient(0, 0, 0, hy); g.addColorStop(0, '#1f84ee'); g.addColorStop(1, '#8fd3f7'); c.fillStyle = g; c.fillRect(0, 0, w, hy + 2);
   if (ok(BG)) { const Wd = Math.max(w * 1.08, hy * 2.6), Hd = Wd / 2; c.drawImage(BG, view.cx - Wd / 2 - P.x * 14, hy + Hd * 0.035 - Hd, Wd, Hd); }
-  // sand and sea on the left; garden, avenue and the far pavement on the right
+  // sand and sea far left; the far pavement under the buildings on the right
   c.fillStyle = '#efd9a2'; c.fillRect(0, hy, w, h - hy);
-  quad(c, -60, -7.4, zn, Z_FAR, '#2aa3da'); quad(c, -7.4, -6.9, zn, Z_FAR, '#e9f6fb');
-  quad(c, ROAD + 0.6, 60, zn, Z_FAR, '#63b653'); quad(c, ROAD + 5.0, ROAD + 8.2, zn, Z_FAR, '#4a4d55'); quad(c, ROAD + 8.2, 60, zn, Z_FAR, '#cfc7b4');
-  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.setLineDash([10, 14]); c.beginPath(); c.moveTo(sx(ROAD + 6.6, zn), sy(0, zn)); c.lineTo(sx(ROAD + 6.6, Z_FAR), sy(0, Z_FAR)); c.stroke(); c.setLineDash([]);
-  // the promenade, drawn one screen row at a time from a stone texture so the pattern recedes in perspective
+  quad(c, -60, SEA_X, zn, Z_FAR, '#2aa3da'); quad(c, SEA_X, SEA_X + 0.5, zn, Z_FAR, '#e9f6fb'); quad(c, SEA_X + 0.5, SEA_X + 1.1, zn, Z_FAR, '#dfc88f');
+  quad(c, TEX_X1 - 0.05, 60, zn, Z_FAR, '#cfc7b4');
+  // promenade, bike path and avenue, drawn one screen row at a time from a texture so the patterns recede in perspective
   const T = roadTex(), span = view.py - hy;
   for (let y = Math.ceil(hy) + 1; y < h; y++) { const p = (y - hy) / span, z = D / p - D; if (z > Z_FAR) continue;
-    const v = (((z + G.dist) % TEX_LEN) + TEX_LEN) % TEX_LEN, rows = clamp((D / (p * p) / span) / TEX_LEN * T.height, 1, T.height / 6), sy0 = Math.min(v / TEX_LEN * T.height, T.height - rows), half = TEX_HALF * view.u * p;
-    c.drawImage(T, 0, sy0, T.width, rows, view.cx - half, y, half * 2, 1.6); }
+    const v = (((z + G.dist) % TEX_LEN) + TEX_LEN) % TEX_LEN, rows = clamp((D / (p * p) / span) / TEX_LEN * T.height, 1, T.height / 6), sy0 = Math.min(v / TEX_LEN * T.height, T.height - rows), k = view.u * p;
+    c.drawImage(T, 0, sy0, T.width, rows, view.cx + TEX_X0 * k, y, (TEX_X1 - TEX_X0) * k, 1.6); }
   // distance haze
   const hz = c.createLinearGradient(0, hy, 0, hy + (view.py - hy) * 0.3); hz.addColorStop(0, 'rgba(190,228,246,.85)'); hz.addColorStop(1, 'rgba(190,228,246,0)'); c.fillStyle = hz; c.fillRect(0, hy, w, (view.py - hy) * 0.3);
 }
-const TEX_HALF = ROAD + 0.62, TEX_LEN = 12; let TEX = null;
-// Copacabana-style Portuguese pavement: dark and light bands that run along the promenade and sway side to side in waves.
+// Left to right: sand, the wave-pattern promenade with its kiosks, the three-lane bike path Sylva runs on, a planted median, the avenue, and the far pavement.
+const CAL0 = -6.3, CAL1 = -1.95, MED0 = 1.62, AVE0 = 2.9, AVE1 = 8.3, SEA_X = -11.6, TEX_X0 = -6.5, TEX_X1 = 8.4, TEX_LEN = 12; let TEX = null;
 function roadTex() {
-  if (TEX) return TEX; const W = 512, H = 1024, t = document.createElement('canvas'); t.width = W; t.height = H; const k = t.getContext('2d'), img = k.createImageData(W, H), d = img.data;
-  const PITCH = 0.92, AMP = 0.4, WAVE = 3, CELL = 5, DARK = [52, 47, 43], LIGHT = [226, 219, 203], CURB = [240, 235, 222];
-  const noise = new Float32Array(Math.ceil(W / CELL) * Math.ceil(H / CELL)); for (let n = 0; n < noise.length; n++) noise[n] = Math.random();
+  if (TEX) return TEX; const W = 1536, H = 1024, t = document.createElement('canvas'); t.width = W; t.height = H; const k = t.getContext('2d'), img = k.createImageData(W, H), d = img.data, SPAN = TEX_X1 - TEX_X0;
+  const PITCH = 0.92, AMP = 0.4, WAVE = 3, CELL = 5, DARK = [52, 47, 43], LIGHT = [226, 219, 203], CURB = [232, 226, 212], EDGE = [112, 104, 94], BIKE = [186, 88, 66], YEL = [244, 200, 66], WHITE = [240, 237, 228], GRASS = [99, 178, 84], TAR = [74, 77, 86];
+  const NW = Math.ceil(W / CELL), noise = new Float32Array(NW * Math.ceil(H / CELL)); for (let n = 0; n < noise.length; n++) noise[n] = Math.random();
   for (let py = 0; py < H; py++) { const v = (py / H) * TEX_LEN, sway = AMP * Math.sin((v / WAVE) * Math.PI * 2);
-    for (let px = 0; px < W; px++) { const x = (px / W * 2 - 1) * TEX_HALF, ax = Math.abs(x), o = (py * W + px) * 4; let r, g, b;
-      if (ax > ROAD + 0.34) { r = CURB[0]; g = CURB[1]; b = CURB[2]; }                       // stone curb on both edges
-      else if (ax > ROAD + 0.26) { r = 70; g = 62; b = 54; }
-      else { const u = (x + sway) / PITCH, f = u - Math.floor(u), edge = Math.min(Math.abs(f - 0.25), Math.abs(f - 0.75)) * PITCH * (W / (2 * TEX_HALF)), m = (f > 0.25 && f < 0.75 ? 1 : 0), a = Math.min(1, edge / 1.5), mix = m ? 0.5 + a * 0.5 : 0.5 - a * 0.5;
-        r = LIGHT[0] + (DARK[0] - LIGHT[0]) * mix; g = LIGHT[1] + (DARK[1] - LIGHT[1]) * mix; b = LIGHT[2] + (DARK[2] - LIGHT[2]) * mix; }
-      const cell = noise[Math.floor(py / CELL) * Math.ceil(W / CELL) + Math.floor(px / CELL)], grout = (px % CELL === 0 || py % CELL === 0) ? 0.93 : 1, jit = (0.9 + cell * 0.2) * grout;   // small hand-laid stones
-      d[o] = r * jit; d[o + 1] = g * jit; d[o + 2] = b * jit; d[o + 3] = 255; } }
+    for (let px = 0; px < W; px++) { const x = TEX_X0 + (px + 0.5) / W * SPAN, ax = Math.abs(x), o = (py * W + px) * 4; let col, jit = 0.965 + Math.random() * 0.07;
+      if (x < CAL0) col = x > CAL0 - 0.05 ? EDGE : CURB;                                  // stone edge against the sand
+      else if (x < CAL1) {                                                               // Copacabana-style Portuguese pavement: bands that sway side to side in waves
+        const u = (x + sway) / PITCH, f = u - Math.floor(u), edge = Math.min(Math.abs(f - 0.25), Math.abs(f - 0.75)) * PITCH * (W / SPAN), m = (f > 0.25 && f < 0.75 ? 1 : 0), a = Math.min(1, edge / 1.5), mix = m ? 0.5 + a * 0.5 : 0.5 - a * 0.5;
+        col = [LIGHT[0] + (DARK[0] - LIGHT[0]) * mix, LIGHT[1] + (DARK[1] - LIGHT[1]) * mix, LIGHT[2] + (DARK[2] - LIGHT[2]) * mix];
+        jit = (0.9 + noise[Math.floor(py / CELL) * NW + Math.floor(px / CELL)] * 0.2) * ((px % CELL === 0 || py % CELL === 0) ? 0.93 : 1); }   // small hand-laid stones
+      else if (x < -ROAD) col = (x < CAL1 + 0.05 || x > -ROAD - 0.05) ? EDGE : CURB;     // kerb between promenade and bike path
+      else if (ax <= ROAD) {                                                             // bike path: red surface, yellow edges, dashed white lane lines
+        if (ax > 1.47 && ax < 1.55) col = YEL; else if (Math.abs(ax - 0.5) < 0.035 && v % 3 < 1.5) col = WHITE; else col = BIKE; }
+      else if (x < AVE0) { const m = x - MED0, wd = AVE0 - MED0; col = (m < 0.05 || m > wd - 0.05) ? EDGE : (m < 0.2 || m > wd - 0.2) ? CURB : GRASS; if (col === GRASS) jit = 0.9 + Math.random() * 0.2; }   // planted median
+      else if (x < AVE1) {                                                               // avenue: three car lanes
+        if (Math.abs(x - AVE0 - 0.16) < 0.04 || Math.abs(x - AVE1 + 0.16) < 0.04) col = WHITE; else if ((Math.abs(x - 4.7) < 0.05 || Math.abs(x - 6.5) < 0.05) && v % 4 < 2) col = WHITE; else col = TAR; }
+      else col = CURB;
+      d[o] = col[0] * jit; d[o + 1] = col[1] * jit; d[o + 2] = col[2] * jit; d[o + 3] = 255; } }
   k.putImageData(img, 0, 0);
+  // painted bicycle marks in the middle lane; stretched lengthwise, as real road markings are, so they read at a shallow angle
+  const ux = W / SPAN, uy = H / TEX_LEN; k.strokeStyle = 'rgba(240,237,228,.92)'; k.lineCap = 'round'; k.lineJoin = 'round';
+  for (const v0 of [3, 9]) { k.save(); k.translate((0 - TEX_X0) * ux, v0 * uy); k.scale(ux, -uy * 3.2); k.lineWidth = 0.045;
+    k.beginPath(); k.arc(-0.2, 0, 0.13, 0, 7); k.moveTo(0.33, 0); k.arc(0.2, 0, 0.13, 0, 7);
+    k.moveTo(-0.2, 0); k.lineTo(-0.06, 0.2); k.lineTo(0.14, 0.2); k.lineTo(0.2, 0); k.moveTo(-0.2, 0); k.lineTo(0, 0); k.lineTo(0.14, 0.2); k.moveTo(-0.1, 0.2); k.lineTo(-0.02, 0.2); k.moveTo(0.14, 0.2); k.lineTo(0.17, 0.27); k.lineTo(0.1, 0.27); k.stroke(); k.restore(); }
   return (TEX = t);
 }
+// The keg with its label baked in, at several sizes, so the wording scales with distance instead of popping in up close.
+let KEGS = null;
+function kegMips() {
+  if (KEGS) return KEGS; if (!ok(IMG)) return null; const r = ATLAS.keg, S = 2, W = r[2] * S, H = r[3] * S, c0 = document.createElement('canvas'); c0.width = W; c0.height = H; const k = c0.getContext('2d');
+  k.imageSmoothingQuality = 'high'; k.drawImage(IMG, r[0], r[1], r[2], r[3], 0, 0, W, H);
+  const pw = W * 0.9, ph = H * 0.42, px = (W - pw) / 2, py = H * 0.3; k.fillStyle = '#17120d'; k.beginPath(); k.roundRect(px - 5, py - 5, pw + 10, ph + 10, 16); k.fill(); k.fillStyle = '#f2c84b'; k.beginPath(); k.roundRect(px, py, pw, ph, 12); k.fill();
+  k.fillStyle = '#17120d'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.font = '400 ' + ph * 0.56 + 'px "Lilita One", sans-serif'; k.fillText('CHOPP', W / 2, py + ph * 0.34, pw * 0.92);
+  k.font = '400 ' + ph * 0.36 + 'px "Lilita One", sans-serif'; k.fillText('PASTEURIZADO', W / 2, py + ph * 0.77, pw * 0.94);
+  const out = [c0]; while (out[out.length - 1].width > 48) { const p = out[out.length - 1], n = document.createElement('canvas'); n.width = p.width >> 1; n.height = p.height >> 1; const g = n.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(p, 0, 0, n.width, n.height); out.push(n); }
+  return (KEGS = out);
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { KEGS = null; });
+function drawKeg(c, x, z, w, h) {
+  const m = kegMips(); if (!m) return spr(c, 'keg', x, 0, z, w, h); const s = view.u * pz(z), W = w * s, H = h * s, need = W * view.dpr; let i = 0; while (i < m.length - 1 && m[i + 1].width >= need) i++;
+  c.drawImage(m[i], sx(x, z) - W / 2, sy(0, z) - H, W, H);
+}
+// Buildings along the avenue: [sprite, width, height]. A different one is picked for every plot so the street front never repeats in a row.
+const BLD = [['building', 4.3, 10.7], ['b1', 8.3, 16], ['b2', 6.3, 7.5], ['b3', 11.6, 8.6], ['b4', 6.9, 14.5], ['b5', 7.6, 10], ['b2', 5.4, 6.4], ['b3', 9.8, 7.3]];
+const h01 = i => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
+const bldAt = i => { let k = Math.floor(h01(i * 3 + 1) * BLD.length); const prev = Math.floor(h01((i - 1) * 3 + 1) * BLD.length); if (BLD[k][0] === BLD[prev][0]) k = (k + 3) % BLD.length; return BLD[k]; };
 function drawBanner(c, e) {
   const half = e.span === 3 ? 1.5 : 0.5, x0 = e.lane - half, x1 = e.lane + half, s = view.u * pz(e.z), top = sy(1.75, e.z), bot = sy(0.98, e.z), L = sx(x0, e.z), R = sx(x1, e.z);
   c.fillStyle = '#4b5562'; for (const X of [L, R]) c.fillRect(X - 0.06 * s, top, 0.12 * s, sy(0, e.z) - top);
@@ -354,16 +385,15 @@ function shadow(c, x, z, w, a) { const s = view.u * pz(z); c.fillStyle = 'rgba(0
 function drawEnt(c, e) {
   if (e.z > Z_FAR) return; const fade = clamp((Z_FAR - e.z) / 14, 0, 1); c.globalAlpha = fade;
   if (e.kind === 'banner') drawBanner(c, e);
-  else if (e.kind === 'palm') spr(c, 'palm', e.x, 0, e.z, 3.0, 5.4, e.flip);
+  else if (e.kind === 'palm') spr(c, 'palm', e.x, 0, e.z, 3.0 * (e.k || 1), 5.4 * (e.k || 1), e.flip);
   else if (e.kind === 'umbrella') spr(c, 'umbrella', e.x, 0, e.z, 2.0, 2.55, e.flip);
   else if (e.kind === 'kiosk') spr(c, 'kiosk', e.x, 0, e.z, 2.9, 3.15);
-  else if (e.kind === 'building') spr(c, 'building', e.x, 0, e.z, 4.3, 10.7, e.flip);
+  else if (e.kind === 'building') spr(c, e.spr, e.x, 0, e.z, e.w, e.h, e.flip);
+  else if (e.kind === 'car') { shadow(c, e.x, e.z, e.w * 0.95, 0.25); spr(c, e.spr, e.x, 0, e.z, e.w, e.h); }
   else { const [w, h] = SIZE[e.kind], solid = e.kind === 'crate' || e.kind === 'keg' || e.kind === 'truck', float = solid ? 0 : 0.3 + (e.lift || 0) + (REDUCED ? 0 : Math.sin(G.t * 5 + e.z * 0.4) * 0.06);
     shadow(c, e.lane, e.z, w * 0.9, solid ? 0.25 : 0.13);
     if (e.ingr) { const s = view.u * pz(e.z), g = c.createRadialGradient(sx(e.lane, e.z), sy(float + h / 2, e.z), 0, sx(e.lane, e.z), sy(float + h / 2, e.z), s * 0.75); g.addColorStop(0, 'rgba(255,240,170,.75)'); g.addColorStop(1, 'rgba(255,240,170,0)'); c.fillStyle = g; c.fillRect(sx(e.lane, e.z) - s, sy(float + h / 2, e.z) - s, s * 2, s * 2); }
-    spr(c, e.kind, e.lane, float, e.z, w, h);
-    if (e.kind === 'keg') { const s = view.u * pz(e.z), X = sx(e.lane, e.z), Y = sy(0.45, e.z); c.fillStyle = '#e0b548'; c.fillRect(X - 0.33 * s, Y - 0.14 * s, 0.66 * s, 0.28 * s);
-      if (s > 40) { c.fillStyle = '#17120d'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '400 ' + 0.15 * s + 'px "Lilita One", sans-serif'; c.fillText('CHOPP', X, Y - 0.045 * s, 0.6 * s); c.font = '400 ' + 0.075 * s + 'px "Lilita One", sans-serif'; c.fillText('PASTEURIZADO', X, Y + 0.075 * s, 0.6 * s); } } }
+    if (e.kind === 'keg') drawKeg(c, e.lane, e.z, w, h); else spr(c, e.kind, e.lane, float, e.z, w, h); }
   c.globalAlpha = 1;
 }
 function drawSylva(c) {
@@ -390,17 +420,23 @@ function drawHudCanvas(c) {
     c.lineWidth = fs * 0.22; c.strokeStyle = '#17120d'; c.strokeText(p.text, view.cx, yy, w * 0.94); c.fillStyle = p.color; c.fillText(p.text, view.cx, yy, w * 0.94); }); c.globalAlpha = 1;
 }
 let palms = [];
+const CARS = [['taxi', 1.7, 1.47], ['hatch', 1.5, 1.45], ['bus', 2.3, 2.38], ['truck', 1.5, 1.96], ['taxi', 1.7, 1.47], ['hatch', 1.5, 1.45]];
 function render() {
   const c = ctx; c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   const shx = REDUCED ? 0 : (Math.random() - 0.5) * G.shake, shy = REDUCED ? 0 : (Math.random() - 0.5) * G.shake; c.save(); c.translate(shx, shy);
   drawWorld(c);
-  // palms line both sides of the promenade; they are placed by distance so they stream past
-  palms.length = 0; const GAP = 16, first = Math.floor(G.dist / GAP) - 1, h01 = i => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
+  // scenery is placed by distance so it streams past: palms, beach umbrellas, kiosks on the promenade, traffic on the avenue, buildings beyond
+  palms.length = 0; const GAP = 16, first = Math.floor(G.dist / GAP) - 1;
   for (let i = first; i * GAP - G.dist < Z_FAR; i++) { const z = i * GAP - G.dist; if (z < -5) continue;
-    palms.push({ kind: 'palm', x: (i & 1) ? ROAD + 1.7 : -(ROAD + 1.6), z, flip: !(i & 1) });
-    if (h01(i) < 0.6) palms.push({ kind: 'umbrella', x: -(ROAD + 3.0 + h01(i + 9) * 1.8), z: z + 6 + h01(i + 3) * 4, flip: h01(i + 5) < 0.5 });
-    if (i % 3 === 0) palms.push({ kind: 'kiosk', x: ROAD + 3.3, z: z + 8 });
-    palms.push({ kind: 'building', x: ROAD + 10.2, z: z + 2, flip: !!(i & 1) }, { kind: 'building', x: ROAD + 10.2, z: z + 10, flip: !(i & 1) }); }
+    if (i & 1) palms.push({ kind: 'palm', x: (MED0 + AVE0) / 2, z, flip: true, k: 0.66 }); else palms.push({ kind: 'palm', x: CAL0 - 0.7, z, flip: false });
+    if (h01(i) < 0.75) palms.push({ kind: 'umbrella', x: CAL0 - 1.6 - h01(i + 9) * 2.3, z: z + 5 + h01(i + 3) * 6, flip: h01(i + 5) < 0.5 });
+    if (h01(i + 20) < 0.45) palms.push({ kind: 'umbrella', x: CAL0 - 1.4 - h01(i + 29) * 2.6, z: z + 11 + h01(i + 23) * 4, flip: h01(i + 25) < 0.5 });
+    if (i % 3 === 0) palms.push({ kind: 'kiosk', x: (CAL0 + CAL1) / 2 - 0.3, z: z + 8 }); }
+  const BG_ = 8, bf = Math.floor(G.dist / BG_) - 1;
+  for (let i = bf; i * BG_ - G.dist < Z_FAR; i++) { const z = i * BG_ - G.dist + 2; if (z < -5) continue; const b = bldAt(i); palms.push({ kind: 'building', spr: b[0], w: b[1], h: b[2], x: AVE1 + 2.0 + b[1] / 2, z, flip: h01(i + 77) < 0.5 }); }
+  // traffic drives the same way as Sylva, only slower, so she keeps overtaking it
+  const CG = 26, rel = G.dist - G.t * 6, cf = Math.floor(rel / CG) - 1;
+  for (let i = cf; i * CG - rel < Z_FAR; i++) { const z = i * CG - rel + h01(i + 41) * 12; if (z < -5 || h01(i + 51) < 0.25) continue; const car = CARS[Math.floor(h01(i + 61) * CARS.length)]; palms.push({ kind: 'car', spr: car[0], w: car[1], h: car[2], x: [3.8, 5.6, 7.4][Math.floor(h01(i + 71) * 3)], z }); }
   const all = ents.concat(palms).sort((a, b) => b.z - a.z); let drawn = false;
   for (const e of all) { if (!drawn && e.z < 0) { drawSylva(c); drawn = true; } drawEnt(c, e); }
   if (!drawn) drawSylva(c);
