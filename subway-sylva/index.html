@@ -134,7 +134,12 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); }
 
 /* ---------- audio (synth) ---------- */
 let AC = null, master = null, noiseBuf = null;
+// Background music: one looping file published next to the page. It can only start after the first tap.
+let music = null;
+function musicSync() { if (!music) return; if (!save.muted && G.mode !== 'paused' && !document.hidden) { const p = music.play(); if (p && p.catch) p.catch(() => {}); } else music.pause(); }
+function musicInit() { if (!music) { try { music = new Audio('musica.mp3'); music.loop = true; music.preload = 'auto'; } catch (e) { music = null; } } musicSync(); }
 function audioInit() {
+  musicInit();
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.5; master.connect(AC.destination);
     noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } catch (e) { AC = null; }
@@ -215,7 +220,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => {
   const k = e.key; const m = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'up', w: 'up', W: 'up', ' ': 'up', ArrowDown: 'down', s: 'down', S: 'down' }[k];
   if (m && G.mode === 'run') { e.preventDefault(); audioInit(); act(m); }
-  else if (k === 'Escape' || k === 'p' || k === 'P') { if (G.mode === 'run') pause(); else if (G.mode === 'paused') resume(); }
+  else if (k === 'Escape' || k === 'p' || k === 'P') { if (G.mode === 'run') pause(); else if (G.mode === 'paused') resume(); musicSync(); }
   else if ((k === 'Enter' || k === ' ') && (G.mode === 'title' || G.mode === 'over') && document.activeElement === document.body) { audioInit(); start(); }
 });
 
@@ -274,11 +279,11 @@ function gameOver() {
   $('hud').hidden = true; show('s-end'); $('b-again').focus({ preventScroll: true });
 }
 function soundLabel() { const t = 'Som: ' + (save.muted ? 'desligado' : 'ligado'); for (const id of ['b-sound', 'b-sound2']) { $(id).textContent = t; $(id).setAttribute('aria-pressed', String(!save.muted)); } }
-function toggleSound() { save.muted = !save.muted; persist(); soundLabel(); if (!save.muted) { audioInit(); sfx.click(); } }
-const on = (id, fn) => $(id).addEventListener('click', () => { audioInit(); sfx.click(); fn(); });
+function toggleSound() { save.muted = !save.muted; persist(); soundLabel(); if (!save.muted) { audioInit(); sfx.click(); } musicSync(); }
+const on = (id, fn) => $(id).addEventListener('click', () => { audioInit(); sfx.click(); fn(); musicSync(); });
 on('b-play', start); on('b-again', start); on('b-home', home); on('b-quit', home); on('b-pause', pause); on('b-resume', resume);
 $('b-sound').addEventListener('click', toggleSound); $('b-sound2').addEventListener('click', toggleSound);
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); musicSync(); });
 $('how').textContent = COARSE ? 'Deslize para os lados para trocar de pista, para cima para pular e para baixo para escorregar.' : 'Setas ou WASD: lados trocam de pista, cima pula, baixo escorrega.';
 
 /* ---------- view & projection ---------- */
@@ -412,7 +417,7 @@ function frame(now) {
 }
 $('logo-img').addEventListener('error', e => { const f = document.createElement('span'); f.className = 'fallback'; f.textContent = 'SUBWAY SYLVA'; e.target.replaceWith(f); });
 new ResizeObserver(resize).observe(stage); soundLabel(); resize(); requestAnimationFrame(frame);
-window.__run = { G, P, ents: () => ents, act, start, update, tickFx };
+window.__run = { music: () => music, G, P, ents: () => ents, act, start, update, tickFx };
 })();
 </script>
 
