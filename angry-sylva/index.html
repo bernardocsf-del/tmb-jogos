@@ -194,7 +194,15 @@ const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save
 
 /* ---------- audio (synth, no files) ---------- */
 let AC = null, master = null, noiseBuf = null; const lastPlay = {};
+// Background music: one file published next to the page, looped. It can only start after the first tap.
+let music = null;
+function musicSync() {
+  if (!music) return;
+  if (!save.muted && G.mode !== 'paused' && !document.hidden) { const p = music.play(); if (p && p.catch) p.catch(() => {}); } else music.pause();
+}
+function musicInit() { if (!music) { try { music = new Audio('musica.mp3'); music.loop = true; music.preload = 'auto'; } catch (e) { music = null; } } musicSync(); }
 function audioInit() {
+  musicInit();
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
@@ -540,7 +548,7 @@ function showOnly(id) { for (const s of SCREENS) $(s).hidden = s !== id; }
 function hud() { $('hud-targets').textContent = G.targets; $('hud-birds').textContent = G.birdsLeft; $('hud-score').textContent = fmt(G.score); }
 function tip(text) { const el = $('tip'); el.hidden = !text; el.textContent = text; }
 function soundLabel() { const t = 'Som: ' + (save.muted ? 'desligado' : 'ligado'); for (const id of ['b-sound', 'b-sound2']) { $(id).textContent = t; $(id).setAttribute('aria-pressed', String(!save.muted)); } }
-function toggleSound() { save.muted = !save.muted; persist(); soundLabel(); if (!save.muted) { audioInit(); sfx.click(); } }
+function toggleSound() { save.muted = !save.muted; persist(); soundLabel(); if (!save.muted) { audioInit(); sfx.click(); } musicSync(); }
 function renderLevels() {
   const box = $('levels'); box.innerHTML = '';
   LEVELS.forEach((L, i) => {
@@ -558,7 +566,7 @@ function toTitle() { buildLevel(0); G.mode = 'title'; G.bird = null; G.birdsLeft
 function toLevels() { if (G.mode !== 'title') { buildLevel(0); G.mode = 'title'; G.bird = null; G.birdsLeft = 0; } $('hud').hidden = true; tip(''); renderLevels(); showOnly('s-levels'); }
 function pause() { if (G.mode !== 'play') return; G.mode = 'paused'; showOnly('s-pause'); $('b-resume').focus({ preventScroll: true }); }
 function resume() { if (G.mode !== 'paused') return; G.mode = 'play'; showOnly(null); }
-const on = (id, fn) => $(id).addEventListener('click', () => { audioInit(); sfx.click(); fn(); });
+const on = (id, fn) => $(id).addEventListener('click', () => { audioInit(); sfx.click(); fn(); musicSync(); });
 on('b-play', () => { let i = 0; while (i < LEVELS.length - 1 && (save.stars[i] || 0) > 0) i++; startLevel(i); });
 on('b-levels', toLevels); on('b-levels2', toLevels); on('b-levels3', toLevels); on('b-back', toTitle);
 on('b-pause', pause); on('b-resume', resume);
@@ -566,7 +574,7 @@ on('b-restart', () => startLevel(G.level)); on('b-restart2', () => startLevel(G.
 on('b-next', () => startLevel(Math.min(LEVELS.length - 1, G.level + 1)));
 $('b-sound').addEventListener('click', toggleSound); $('b-sound2').addEventListener('click', toggleSound);
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (G.mode === 'play') pause(); else if (G.mode === 'paused') resume(); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); musicSync(); });
 
 /* ---------- view & camera ---------- */
 function resize() {
@@ -907,7 +915,7 @@ function frame(now) {
 new ResizeObserver(resize).observe(stage); addEventListener('orientationchange', () => setTimeout(resize, 200));
 $('logo-img').addEventListener('error', e => { const f = document.createElement('span'); f.className = 'fallback'; f.textContent = 'ANGRY SYLVA'; e.target.replaceWith(f); });
 soundLabel(); buildLevel(0); resize(); cam.x = camTarget(); requestAnimationFrame(frame);
-window.__sylva = { G, cam, view, objs: () => objs, start: startLevel, levels: LEVELS.length,
+window.__sylva = { G, cam, view, music: () => music, objs: () => objs, start: startLevel, levels: LEVELS.length,
   sim(level, shots) { startLevel(level); let si = 0, guard = 0;
     while (G.mode === 'play' && guard++ < 30000) { const b = G.bird;
       if (b && b.state === 'ready') { if (si >= shots.length) break; const [dx, dy, tb] = shots[si++]; b.pull = { x: dx, y: dy }; b.x = SX + dx; b.y = SY + dy; b.state = 'drag'; launch(); b.turboAt = tb || 0; }
