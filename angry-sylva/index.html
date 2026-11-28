@@ -71,7 +71,10 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 #app.short .title-bottom{gap:5px}
 
 /* levels */
-.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#app.tall .levels{grid-template-columns:repeat(3,1fr)}
+#app.short .lv{min-height:58px;padding:5px 4px}
+#app.short .lv .n{font-size:19px}
 .lv{background:var(--ink);border:2px solid var(--gold-deep);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px}
 .lv .n{font-family:var(--display);font-size:24px;color:var(--gold);line-height:1}
 .lv .nm{font-size:11px;line-height:1.15;color:var(--cream);text-wrap:balance}
@@ -79,7 +82,7 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 .lv .st i{font-style:normal;color:var(--line)}
 .lv[disabled]{opacity:.5;cursor:default;border-style:dashed}
 .lv[disabled] .st{color:var(--muted);letter-spacing:0;font-size:11px}
-.card.wide{width:min(100%,560px)}
+.card.wide{width:min(100%,680px)}
 
 /* end */
 .stars{display:flex;justify-content:center;gap:10px}
@@ -296,6 +299,41 @@ const LEVELS = [
       const c = b.shelf(1370, GY, 186, 116), c2 = b.shelf(1370, c, 176, 108);
       b.keg(1370, GY); b.can(1370, c, 1); b.can(1370, c2, 2);
       b.box(1580, GY, 62, 56); b.box(1580, GY - 56, 62, 56); b.can(1580, GY - 112, 0);
+  } },
+  { name: 'Corredor de ofertas', birds: 4, par: 3, tip: 'Três gôndolas, cada uma mais longe. Dose a força.', build(b) {
+      for (const [x, v] of [[1240, 0], [1600, 3], [1960, 1]]) {
+        const t = b.shelf(x, GY, 176, 114), t2 = b.shelf(x, t, 168, 108); b.can(x, GY, v); b.can(x, t, (v + 2) % 5); b.box(x, t2, 62, 56);
+      }
+  } },
+  { name: 'Cofre de aço', birds: 4, par: 2, tip: 'Aço não quebra fácil. Procure o barril.', build(b) {
+      const t = b.shelf(1560, GY, 230, 120, 'metal', 'metal'); b.contract(1515, GY); b.keg(1612, GY);
+      const t2 = b.shelf(1560, t, 200, 110, 'metal', 'wood'); b.can(1520, t, 4); b.can(1600, t, 2); b.contract(1560, t2);
+      b.metal(1400, GY, 30, 150); b.box(1780, GY, 62, 56); b.can(1780, GY - 56, 1);
+  } },
+  { name: 'Chopp em cadeia', birds: 3, par: 2, tip: 'Um barril estoura o outro.', build(b) {
+      for (const x of [1250, 1540, 1830]) { const t = b.shelf(x, GY, 180, 116), t2 = b.shelf(x, t, 170, 108); b.keg(x, GY); b.can(x - 40, t, x % 3); b.can(x + 40, t, (x + 2) % 5); if (x === 1540) b.contract(x, t2); else b.can(x, t2, 4); }
+      b.keg(1395, GY); b.keg(1685, GY);
+  } },
+  { name: 'Ponto de venda exclusivo', birds: 5, par: 3, build(b) {
+      const a = b.shelf(1700, GY, 210, 118, 'metal', 'wood'), a2 = b.shelf(1700, a, 196, 110), a3 = b.shelf(1700, a2, 184, 106, 'metal', 'wood'), a4 = b.shelf(1700, a3, 172, 100);
+      b.can(1650, GY, 0); b.can(1750, GY, 1); b.contract(1700, a); b.can(1700, a2, 3); b.contract(1700, a3); b.can(1700, a4, 2);
+      const c = b.shelf(1330, GY, 180, 116), c2 = b.shelf(1330, c, 170, 108); b.keg(1330, GY); b.can(1330, c, 4); b.can(1330, c2, 0);
+      b.box(1960, GY, 62, 56); b.box(1960, GY - 56, 62, 56); b.can(1960, GY - 112, 1);
+  } },
+  { name: 'Blindagem', birds: 4, par: 3, tip: 'Tiro reto não passa. Jogue por cima do muro.', build(b) {
+      b.metal(1330, GY, 34, 150); b.metal(1330, GY - 150, 34, 120);
+      const t = b.shelf(1530, GY, 190, 114); b.can(1490, GY, 3); b.contract(1570, GY); b.can(1530, t, 0);
+      const t2 = b.shelf(1800, GY, 190, 114, 'metal', 'wood'); b.keg(1800, GY); b.can(1760, t2, 2); b.can(1840, t2, 4);
+      b.box(1665, GY, 62, 56); b.can(1665, GY - 56, 1);
+  } },
+  { name: 'O cartel', birds: 6, par: 4, build(b) {
+      const xs = [1300, 1492, 1684, 1876]; let t;
+      xs.forEach((x, i) => { t = b.shelf(x, GY, 164, 116, i % 2 ? 'metal' : 'wood', 'wood'); });
+      b.can(1300, GY, 0); b.keg(1492, GY); b.contract(1684, GY); b.can(1876, GY, 1);
+      let t2; [1396, 1588, 1780].forEach((x, i) => { t2 = b.shelf(x, t, 164, 110, i === 1 ? 'metal' : 'wood', 'wood'); });
+      b.can(1396, t, 2); b.contract(1588, t); b.can(1780, t, 3);
+      let t3; [1492, 1684].forEach(x => { t3 = b.shelf(x, t2, 164, 106); }); b.keg(1492, t2); b.can(1684, t2, 4);
+      const t4 = b.shelf(1588, t3, 164, 100, 'metal', 'wood'); b.contract(1588, t3); b.can(1588, t4, 0);
   } },
 ];
 
