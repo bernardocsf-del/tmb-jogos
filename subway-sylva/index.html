@@ -325,18 +325,20 @@ function drawWorld(c) {
   const hz = c.createLinearGradient(0, hy, 0, hy + (view.py - hy) * 0.3); hz.addColorStop(0, 'rgba(190,228,246,.85)'); hz.addColorStop(1, 'rgba(190,228,246,0)'); c.fillStyle = hz; c.fillRect(0, hy, w, (view.py - hy) * 0.3);
 }
 const TEX_HALF = ROAD + 0.62, TEX_LEN = 12; let TEX = null;
+// Copacabana-style Portuguese pavement: dark and light bands that run along the promenade and sway side to side in waves.
 function roadTex() {
-  if (TEX) return TEX; const W = 512, H = 768, t = document.createElement('canvas'); t.width = W; t.height = H; const k = t.getContext('2d'), X = x => (x + TEX_HALF) / (2 * TEX_HALF) * W;
-  k.fillStyle = '#e4dcc8'; k.fillRect(0, 0, W, H);
-  for (let i = 0; i < 2600; i++) { k.fillStyle = i % 3 ? 'rgba(120,105,80,.10)' : 'rgba(255,255,255,.22)'; k.fillRect(Math.random() * W, Math.random() * H, 3, 3); }   // small stones
-  for (let b = 0; b < 4; b++) { k.fillStyle = 'rgba(110,95,70,.07)'; k.fillRect(X(-ROAD), b * H / 4, X(ROAD) - X(-ROAD), H / 8); }                                      // faint bands for the sense of speed
-  k.fillStyle = 'rgba(70,58,42,.35)'; for (const lx of [-0.5, 0.5]) k.fillRect(X(lx) - 1.5, 0, 3, H);
-  // black-and-white waves of Portuguese pavement along both edges
-  for (const side of [-1, 1]) { const x0 = X(side * ROAD), x1 = X(side * TEX_HALF), a = Math.min(x0, x1), wdt = Math.abs(x1 - x0);
-    k.fillStyle = '#f5f1e6'; k.fillRect(a, 0, wdt, H); k.fillStyle = '#26211c';
-    for (let sIdx = 0; sIdx < 2; sIdx++) { k.beginPath(); for (let y = 0; y <= H; y += 4) { const off = Math.sin((y / H) * Math.PI * 2 * 3) * wdt * 0.16, x = a + wdt * (0.2 + sIdx * 0.46) + off; y === 0 ? k.moveTo(x, y) : k.lineTo(x, y); }
-      for (let y = H; y >= 0; y -= 4) { const off = Math.sin((y / H) * Math.PI * 2 * 3) * wdt * 0.16; k.lineTo(a + wdt * (0.2 + sIdx * 0.46) + wdt * 0.2 + off, y); } k.closePath(); k.fill(); }
-    k.fillStyle = '#26211c'; k.fillRect(side < 0 ? x0 - 3 : x0, 0, 3, H); }
+  if (TEX) return TEX; const W = 512, H = 1024, t = document.createElement('canvas'); t.width = W; t.height = H; const k = t.getContext('2d'), img = k.createImageData(W, H), d = img.data;
+  const PITCH = 0.92, AMP = 0.4, WAVE = 3, CELL = 5, DARK = [52, 47, 43], LIGHT = [226, 219, 203], CURB = [240, 235, 222];
+  const noise = new Float32Array(Math.ceil(W / CELL) * Math.ceil(H / CELL)); for (let n = 0; n < noise.length; n++) noise[n] = Math.random();
+  for (let py = 0; py < H; py++) { const v = (py / H) * TEX_LEN, sway = AMP * Math.sin((v / WAVE) * Math.PI * 2);
+    for (let px = 0; px < W; px++) { const x = (px / W * 2 - 1) * TEX_HALF, ax = Math.abs(x), o = (py * W + px) * 4; let r, g, b;
+      if (ax > ROAD + 0.34) { r = CURB[0]; g = CURB[1]; b = CURB[2]; }                       // stone curb on both edges
+      else if (ax > ROAD + 0.26) { r = 70; g = 62; b = 54; }
+      else { const u = (x + sway) / PITCH, f = u - Math.floor(u), edge = Math.min(Math.abs(f - 0.25), Math.abs(f - 0.75)) * PITCH * (W / (2 * TEX_HALF)), m = (f > 0.25 && f < 0.75 ? 1 : 0), a = Math.min(1, edge / 1.5), mix = m ? 0.5 + a * 0.5 : 0.5 - a * 0.5;
+        r = LIGHT[0] + (DARK[0] - LIGHT[0]) * mix; g = LIGHT[1] + (DARK[1] - LIGHT[1]) * mix; b = LIGHT[2] + (DARK[2] - LIGHT[2]) * mix; }
+      const cell = noise[Math.floor(py / CELL) * Math.ceil(W / CELL) + Math.floor(px / CELL)], grout = (px % CELL === 0 || py % CELL === 0) ? 0.93 : 1, jit = (0.9 + cell * 0.2) * grout;   // small hand-laid stones
+      d[o] = r * jit; d[o + 1] = g * jit; d[o + 2] = b * jit; d[o + 3] = 255; } }
+  k.putImageData(img, 0, 0);
   return (TEX = t);
 }
 function drawBanner(c, e) {
