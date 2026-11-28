@@ -65,7 +65,7 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
   </div>
 
   <div class="screen" id="s-title">
-    <h1 class="logo"><img id="logo-img" src="logo.webp" alt="Subway Sylva" width="1100" height="625"></h1>
+    <h1 class="logo"><img id="logo-img" src="logo.webp" alt="Subway Sylva" width="1100" height="634"></h1>
     <div class="bottom">
       <p class="tagline">Corra pela orla do Rio e junte os ingredientes da cerveja.</p>
       <div class="row">
@@ -182,13 +182,15 @@ function spawnRow(z) {
   const hard = clamp(G.dist / RAMP, 0, 1), lanes = [-1, 0, 1], r = Math.random(); G.rowN++;
   const add = (kind, lane, dz = 0, extra) => ents.push(Object.assign({ kind, lane, z: z + dz, hit: false }, extra));
   const capsLine = (lane, n = 5, arc = false) => { for (let i = 0; i < n; i++) add('cap', lane, i * 2.2, arc ? { lift: Math.sin((i / (n - 1)) * Math.PI) * 1.5 } : null); };
+  // caps over a jump follow the real jump curve, centred on the obstacle: two on the way up, one at the top, two on the way down
+  const capsArc = lane => { const top = JUMP_V * JUMP_V / (2 * GRAV); for (let k = -2; k <= 2; k++) { const t = k * 0.14; add('cap', lane, t * G.speed, { lift: Math.max(0, top - GRAV * t * t / 2 - 0.25) }); } };
   let free = lanes.slice();
   if (G.rowN <= 2) { capsLine(pick(lanes)); return; }                        // a gentle start
   if (r < 0.2 + hard * 0.1) {                                                 // banner: slide under it
     const full = Math.random() < 0.35 + hard * 0.3; add('banner', 0, 0, { span: full ? 3 : 1, lane: full ? 0 : pick(lanes) });
     if (full) capsLine(pick(lanes), 3);
   } else if (r < 0.34 + hard * 0.14) {                                        // a wall of crates: jump it
-    lanes.forEach(l => add('crate', l)); capsLine(pick(lanes), 5, true);
+    lanes.forEach(l => add('crate', l)); capsArc(pick(lanes));
   } else {
     const n = Math.random() < 0.45 + hard * 0.35 ? 2 : 1;                     // one or two blocked lanes
     for (let i = 0; i < n; i++) { const l = free.splice((Math.random() * free.length) | 0, 1)[0]; add(i === 0 && Math.random() < 0.14 + hard * 0.3 ? 'truck' : Math.random() < 0.5 ? 'crate' : 'keg', l); }   // at most one truck per row, so the way out is never more than one lane away
