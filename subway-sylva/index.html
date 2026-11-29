@@ -107,7 +107,7 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 const $ = id => document.getElementById(id);
 const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
 // Sprites rendered in Canva, packed into one sheet published next to the page.
-const ATLAS = {"run":[0,0,340,561],"jump":[342,0,443,536],"slide":[787,0,503,402],"hop":[1292,0,148,253],"malt":[1442,0,215,246],"water":[1659,0,144,213],"yeast":[1805,0,163,258],"cap":[0,563,300,277],"crate":[302,563,229,192],"keg":[533,563,178,206],"palm":[713,563,306,555],"kiosk":[1021,563,251,273],"umbrella":[1274,563,196,250],"truck":[1472,563,194,254],"building":[1668,563,223,556],"b1":[0,1121,442,849],"b2":[444,1121,411,486],"b3":[857,1121,511,376],"b4":[1370,1121,460,961],"b5":[0,2084,348,457],"bike":[350,2084,138,382],"taxi":[490,2084,295,255],"hatch":[787,2084,221,214],"bus":[1010,2084,329,340],"p_jog":[1341,2084,101,328],"p_dog":[1444,2084,186,339],"p_old":[1632,2084,139,334],"p_surf":[1773,2084,172,376],"p_mate":[0,2543,182,369],"p_coco":[184,2543,152,368],"gull_up":[338,2543,162,190],"gull_dn":[502,2543,179,139],"glider":[683,2543,267,187],"dog_sit":[952,2543,109,164],"dog_run":[1063,2543,90,158],"gull":[1155,2543,135,143],"pigeon":[1292,2543,80,101],"pigeon2":[1374,2543,72,95],"p_jog2":[1448,2543,101,328],"p_dog2":[1551,2543,186,339],"p_old2":[1739,2543,139,334],"p_coco2":[0,2914,152,368],"p_surf2":[154,2914,172,376]};
+const ATLAS = {"run":[0,0,340,561],"jump":[342,0,443,536],"slide":[787,0,503,402],"hop":[1292,0,148,253],"malt":[1442,0,215,246],"water":[1659,0,144,213],"yeast":[1805,0,163,258],"cap":[0,563,300,277],"crate":[302,563,229,192],"keg":[533,563,178,206],"palm":[713,563,306,555],"kiosk":[1021,563,251,273],"umbrella":[1274,563,196,250],"truck":[1472,563,194,254],"building":[1668,563,223,556],"b1":[0,1121,442,849],"b2":[444,1121,411,486],"b3":[857,1121,511,376],"b4":[1370,1121,460,961],"b5":[0,2084,348,457],"bike":[350,2084,138,382],"taxi":[490,2084,295,255],"hatch":[787,2084,221,214],"bus":[1010,2084,329,340],"p_jog":[1341,2084,101,328],"p_dog":[1444,2084,186,339],"p_old":[1632,2084,139,334],"p_surf":[1773,2084,172,376],"p_mate":[0,2543,182,369],"p_coco":[184,2543,152,368],"gull_up":[338,2543,162,190],"gull_dn":[502,2543,179,139],"glider":[683,2543,267,187],"dog_sit":[952,2543,109,164],"dog_run":[1063,2543,90,158],"gull":[1155,2543,135,143],"pigeon":[1292,2543,80,101],"pigeon2":[1374,2543,72,95],"p_jog2":[1448,2543,101,328],"p_dog2":[1551,2543,186,339],"p_old2":[1739,2543,139,334],"p_coco2":[0,2914,152,368],"p_surf2":[154,2914,172,376],"skater":[328,2914,163,345],"patins":[493,2914,150,377]};
 const IMG = new Image(); IMG.src = 'sprites.webp';
 const BG = new Image(); BG.src = 'fundo.webp';
 const ok = im => im.complete && im.naturalWidth > 0;
@@ -124,7 +124,7 @@ const SPEED0 = 15, SPEED1 = 31, RAMP = 1400;           // start and top speed (m
 const JUMP_V = 10.2, GRAV = 30, SLIDE_T = 0.62;
 const INGR = ['malt', 'hop', 'water', 'yeast'];
 const INGR_NAME = { malt: 'Malte', hop: 'Lúpulo', water: 'Água', yeast: 'Levedura' };
-const SIZE = { crate: [1.0, 0.84], keg: [0.78, 0.9], truck: [1.04, 1.36], bike: [0.68, 1.88], cap: [0.46, 0.425], malt: [0.62, 0.7], hop: [0.44, 0.75], water: [0.46, 0.68], yeast: [0.46, 0.72] };
+const SIZE = { crate: [1.0, 0.84], keg: [0.78, 0.9], truck: [1.04, 1.36], bike: [0.68, 1.88], skater: [0.8, 1.72], patins: [0.8, 1.8], cap: [0.46, 0.425], malt: [0.62, 0.7], hop: [0.44, 0.75], water: [0.46, 0.68], yeast: [0.46, 0.72] };
 
 /* ---------- save ---------- */
 const KEY = 'subway-sylva-v1';
@@ -167,17 +167,21 @@ const sfx = {
 };
 
 /* ---------- state ---------- */
-const G = { mode: 'title', t: 0, dist: 0, speed: SPEED0, score: 0, caps: 0, mult: 1, brewT: 0, brews: 0, got: {}, shake: 0, nextRow: 40, rowN: 0, flash: 0 };
+const G = { mode: 'title', t: 0, dist: 0, speed: SPEED0, score: 0, caps: 0, mult: 1, brewT: 0, brews: 0, got: {}, shake: 0, nextRow: 40, rowN: 0, flash: 0, lvl: 1 };
 const P = { lane: 0, x: 0, y: 0, vy: 0, slide: 0, stride: 0, dead: 0 };
 let ents = [], fx = [], pops = [];
 const view = { w: 1, h: 1, dpr: 1, cx: 0, hy: 0, py: 0, u: 100 };
 
 function reset() {
-  Object.assign(G, { t: 0, dist: 0, speed: SPEED0, score: 0, caps: 0, mult: 1, brewT: 0, brews: 0, got: {}, shake: 0, nextRow: 45, rowN: 0, flash: 0 });
+  Object.assign(G, { t: 0, dist: 0, speed: SPEED0, score: 0, caps: 0, mult: 1, brewT: 0, brews: 0, got: {}, shake: 0, nextRow: 45, rowN: 0, flash: 0, lvl: 1 });
   Object.assign(P, { lane: 0, x: 0, y: 0, vy: 0, slide: 0, stride: 0, dead: 0 }); ents = []; fx = []; pops = [];
 }
 
-const BIKE_V = 5;   // the delivery cyclist pedals ahead at this speed, so Sylva closes in on him more slowly than on fixed obstacles
+// People riding on the bike path. A positive speed rides the same way as Sylva, so she closes in on them more slowly than on fixed obstacles; a negative one comes against the flow.
+const RIDE = { bike: 5, skater: 7, patins: -6 };
+// New kinds of obstacle arrive as the run gets longer: [distance in metres, announcement].
+const LEVELS = [[0, ''], [400, 'Ciclistas na pista!'], [900, 'Skatistas!'], [1500, 'Patins na contramão!']];
+const levelAt = d => LEVELS.filter(l => d >= l[0]).length;
 /* ---------- spawning: one "row" of things every few metres ---------- */
 function spawnRow(z) {
   const hard = clamp(G.dist / RAMP, 0, 1), lanes = [-1, 0, 1], r = Math.random(); G.rowN++;
@@ -187,24 +191,39 @@ function spawnRow(z) {
   const capsArc = lane => { const top = JUMP_V * JUMP_V / (2 * GRAV); for (let k = -2; k <= 2; k++) { const t = k * 0.14; add('cap', lane, t * G.speed, { lift: Math.max(0, top - GRAV * t * t / 2 - 0.25) }); } };
   let free = lanes.slice();
   if (G.rowN <= 2) { capsLine(pick(lanes)); return; }                        // a gentle start
-  if (ents.some(e => e.kind === 'bike' && !e.hit && e.z > -1)) {             // a cyclist is on the path and will ride through this row: keep the middle lane clear and one side open
-    free = [-1, 1];
-    if (r < 0.25) add('banner', 0, 0, { span: 3, lane: 0 });
-    else { const l = free.splice((Math.random() * 2) | 0, 1)[0]; add(Math.random() < 0.5 ? 'crate' : 'keg', l); }
-    if (Math.random() < 0.75) capsLine(pick(free), 4);
+  const lvl = levelAt(G.dist), rnd = a => a.splice((Math.random() * a.length) | 0, 1)[0], alive = k => ents.some(e => e.kind === k && !e.hit && e.z > -1);
+  const busy = lanes.filter(l => ents.some(e => RIDE[e.kind] > 0 && !e.hit && e.z > -1 && e.lane === l));   // lanes with someone riding ahead: they will pass through this row
+  if (busy.length) {                                                          // keep their lanes clear, and never hang a banner they would ride through
+    free = lanes.filter(l => !busy.includes(l));
+    if (lvl >= 3 && busy.length < 2 && !alive('patins') && r < 0.16) add('skater', rnd(free));
+    else if (r < 0.8) add(Math.random() < 0.5 ? 'crate' : 'keg', rnd(free));
+    if (free.length && Math.random() < 0.75) capsLine(pick(free), 4);
   } else if (r < 0.2 + hard * 0.1) {                                          // banner: slide under it
     const full = Math.random() < 0.35 + hard * 0.3; add('banner', 0, 0, { span: full ? 3 : 1, lane: full ? 0 : pick(lanes) });
     if (full) capsLine(pick(lanes), 3);
   } else if (r < 0.34 + hard * 0.14) {                                        // a wall of crates: jump it
     lanes.forEach(l => add('crate', l)); capsArc(pick(lanes));
-  } else if (r < 0.46 + hard * 0.2) {                                         // a delivery cyclist with a crate of beer, always in the middle lane: go around
+  } else if (lvl >= 2 && r < 0.46 + hard * 0.2) {                             // a delivery cyclist with a crate of beer, always in the middle lane: go around
     add('bike', 0); free = [-1, 1];
     if (Math.random() < 0.3 + hard * 0.3) { const l = free.splice((Math.random() * 2) | 0, 1)[0]; add(Math.random() < 0.5 ? 'crate' : 'keg', l); }
+    if (Math.random() < 0.75) capsLine(pick(free), 4);
+  } else if (lvl >= 3 && r < 0.58 + hard * 0.24) {                            // a skateboarder, in any lane: go around
+    const l = rnd(free); add('skater', l);
+    if (Math.random() < 0.3 + hard * 0.3) add(Math.random() < 0.5 ? 'crate' : 'keg', rnd(free));
     if (Math.random() < 0.75) capsLine(pick(free), 4);
   } else {
     const n = Math.random() < 0.45 + hard * 0.35 ? 2 : 1;                     // one or two blocked lanes
     for (let i = 0; i < n; i++) { const l = free.splice((Math.random() * free.length) | 0, 1)[0]; add(Math.random() < 0.5 ? 'crate' : 'keg', l); }
     if (Math.random() < 0.75) capsLine(pick(free), 4);
+  }
+  // a roller skater coming the other way. She only meets what stands beyond `zone` before she reaches Sylva, so her lane must be empty there;
+  // and with her there are never more than two lanes blocked by someone who cannot be jumped.
+  if (lvl >= 4 && busy.length < 2 && !alive('patins') && Math.random() < 0.2) {
+    const zone = z * G.speed / (G.speed - RIDE.patins) - 4, riders = lanes.filter(l => ents.some(e => RIDE[e.kind] > 0 && !e.hit && e.z > -1 && e.lane === l));
+    const ok = lanes.filter(l => !riders.includes(l) && !ents.some(e => e.z > zone && (e.kind === 'banner' ? (e.span === 3 || e.lane === l) : (e.lane === l && (e.kind === 'crate' || e.kind === 'keg')))));
+    // she must not arrive just as Sylva is passing a rider, or there could be nowhere to go
+    const T = (z + 5) / (G.speed - RIDE.patins), clash = ents.some(e => RIDE[e.kind] > 0 && !e.hit && Math.abs(e.z - (G.speed - RIDE[e.kind]) * T) < 16);
+    if (ok.length && !clash) add('patins', pick(ok), 5);
   }
   if (G.rowN % 3 === 0) {                                                     // an ingredient, preferably one still missing
     const missing = INGR.filter(k => !G.got[k]); add(pick(missing.length ? missing : INGR), pick(free.length ? free : lanes), 6.5, { ingr: true });
@@ -250,6 +269,7 @@ function update(dt) {
   if (G.mode === 'title') { G.dist += 9 * dt; P.stride += 9 * dt; return; }           // idle jog behind the title
   if (P.dead) { P.dead += dt; P.y = Math.max(0, P.y + (P.vy -= GRAV * dt) * dt); if (P.dead > 1.1 && G.mode === 'run') gameOver(); return; }
   G.speed = SPEED0 + (SPEED1 - SPEED0) * clamp(G.dist / RAMP, 0, 1);
+  if (levelAt(G.dist) > G.lvl) { G.lvl = levelAt(G.dist); G.flash = 0.6; sfx.brew(); pop('Nível ' + G.lvl, '#8fe6ff'); pop(LEVELS[G.lvl - 1][1], '#fff'); }
   const step = G.speed * dt; G.dist += step; G.score += step * G.mult; P.stride += step;
   if (G.brewT > 0) { G.brewT -= dt; if (G.brewT <= 0) { G.mult = 1; pop('Fim da brassagem', '#c7b48a'); } }
   P.x += (P.lane - P.x) * Math.min(1, dt * 16);
@@ -257,10 +277,10 @@ function update(dt) {
   if (P.slide > 0) P.slide -= dt;
   while (G.dist + Z_FAR >= G.nextRow) { spawnRow(G.nextRow - G.dist); G.nextRow += Math.max(13, G.speed * 0.95) + rand(0, 5); }
   for (const e of ents) {
-    e.z -= e.kind === 'bike' ? step * (1 - BIKE_V / G.speed) : step; if (e.hit || e.z > 0.75 || e.z < -0.75) continue;
+    e.z -= RIDE[e.kind] ? step * (1 - RIDE[e.kind] / G.speed) : step; if (e.hit || e.z > 0.75 || e.z < -0.75) continue;
     if (e.kind === 'banner') { const inLane = e.span === 3 || Math.abs(P.x - e.lane) < 0.55; if (inLane && P.slide <= 0) { e.hit = true; die(); } continue; }
     if (Math.abs(P.x - e.lane) > 0.55) continue;
-    if (e.kind === 'truck' || e.kind === 'bike') { e.hit = true; die(); continue; }                       // too tall to jump: go around
+    if (RIDE[e.kind]) { e.hit = true; die(); continue; }                       // too tall to jump: go around
     if (e.kind === 'crate' || e.kind === 'keg') { if (P.y < 0.6) { e.hit = true; die(); } continue; }
     if (P.y + 0.9 >= (e.lift || 0) && P.y <= (e.lift || 0) + 1.0) { e.hit = true; e.gone = true; collect(e); }
   }
@@ -313,6 +333,19 @@ const LIFE_H = { p_jog: 1.66, p_jog2: 1.66, p_dog: 1.78, p_dog2: 1.78, p_old: 1.
 function sprT(c, name, x, y, z, h, flip, rot, ax = 0.5, ay = 1) {
   const r = ATLAS[name]; if (!r || !ok(IMG)) return; const s = view.u * pz(z), H = h * s, W = H * r[2] / r[3];
   c.save(); c.translate(sx(x, z), sy(y, z)); if (rot) c.rotate(rot); if (flip) c.scale(-1, 1); c.drawImage(IMG, r[0], r[1], r[2], r[3], -W * ax, -H * ay, W, H); c.restore();
+}
+// Where each walker's legs are in the sprite: [hip line, left edge, right edge] as fractions. Mirroring just that box swaps which leg is forward,
+// so someone carrying a board or leading a dog can still take steps without the thing they carry jumping from side to side.
+const LEGS = { p_old: [0.76, 0.302, 0.719], p_old2: [0.76, 0.302, 0.719], p_dog: [0.70, 0.204, 0.495], p_dog2: [0.70, 0.204, 0.495], p_surf: [0.665, 0.221, 0.68], p_surf2: [0.665, 0.221, 0.68] };
+function sprWalk(c, name, x, y, z, h, swap) {
+  const r = ATLAS[name], L = LEGS[name]; if (!r || !ok(IMG)) return; const s = view.u * pz(z), H = h * s, k = H / r[3], W = r[2] * k, ty = Math.round(r[3] * L[0]), x0 = Math.round(r[2] * L[1]), x1 = Math.round(r[2] * L[2]), bh = r[3] - ty, dy = -H + ty * k;
+  c.save(); c.translate(sx(x, z), sy(y, z));
+  c.drawImage(IMG, r[0], r[1], r[2], ty, -W / 2, -H, W, ty * k + 0.6);
+  if (x0 > 0) c.drawImage(IMG, r[0], r[1] + ty, x0, bh, -W / 2, dy, x0 * k, bh * k);
+  if (x1 < r[2]) c.drawImage(IMG, r[0] + x1, r[1] + ty, r[2] - x1, bh, -W / 2 + x1 * k, dy, (r[2] - x1) * k, bh * k);
+  if (swap) { c.translate(-W / 2 + (x0 + x1) / 2 * k, 0); c.scale(-1, 1); c.drawImage(IMG, r[0] + x0, r[1] + ty, x1 - x0, bh, -(x1 - x0) * k / 2, dy, (x1 - x0) * k, bh * k); }
+  else c.drawImage(IMG, r[0] + x0, r[1] + ty, x1 - x0, bh, -W / 2 + x0 * k, dy, (x1 - x0) * k, bh * k);
+  c.restore();
 }
 function spr(c, name, x, yBase, z, w, h, flip) {
   const r = ATLAS[name], s = view.u * pz(z), W = w * s, H = h * s, X = sx(x, z), Y = sy(yBase, z);
@@ -423,12 +456,18 @@ function drawEnt(c, e) {
   else if (e.kind === 'umbrella') spr(c, 'umbrella', e.x, 0, e.z, 2.0, 2.55, e.flip);
   else if (e.kind === 'kiosk') spr(c, 'kiosk', e.x, 0, e.z, 2.9, 3.15);
   else if (e.kind === 'building') spr(c, e.spr, e.x, 0, e.z, e.w, e.h, e.flip);
-  else if (e.kind === 'life') { if (e.sh) shadow(c, e.x, e.z, e.sh, 0.2); sprT(c, e.spr, e.x, e.y || 0, e.z, e.h, e.flip, e.rot, e.ax, e.ay); }
+  else if (e.kind === 'life') { if (e.sh) shadow(c, e.x, e.z, e.sh, 0.2);
+    if (e.walk && !REDUCED) { const ph = G.t * e.walk[0] + e.walk[1], swap = Math.floor(ph) % 2 !== 0, y = Math.abs(Math.sin(ph * Math.PI)) * e.walk[2];   // two poses, one per step, with a small rise between footfalls
+      if (LEGS[e.spr]) sprWalk(c, e.spr, e.x, y, e.z, e.h, swap); else sprT(c, e.spr, e.x, y, e.z, e.h, swap); }
+    else sprT(c, e.spr, e.x, e.y || 0, e.z, e.h, e.flip, e.rot, e.ax, e.ay); }
   else if (e.kind === 'car') { shadow(c, e.x, e.z, e.w * 0.95, 0.25); spr(c, e.spr, e.x, 0, e.z, e.w, e.h); }
-  else { const [w, h] = SIZE[e.kind], solid = e.kind === 'crate' || e.kind === 'keg' || e.kind === 'truck' || e.kind === 'bike', float = solid ? 0 : 0.3 + (e.lift || 0) + (REDUCED ? 0 : Math.sin(G.t * 5 + e.z * 0.4) * 0.06);
+  else { const [w, h] = SIZE[e.kind], solid = e.kind === 'crate' || e.kind === 'keg' || e.kind === 'truck' || !!RIDE[e.kind], float = solid ? 0 : 0.3 + (e.lift || 0) + (REDUCED ? 0 : Math.sin(G.t * 5 + e.z * 0.4) * 0.06);
     shadow(c, e.lane, e.z, w * 0.9, solid ? 0.25 : 0.13);
     if (e.ingr) { const s = view.u * pz(e.z), g = c.createRadialGradient(sx(e.lane, e.z), sy(float + h / 2, e.z), 0, sx(e.lane, e.z), sy(float + h / 2, e.z), s * 0.75); g.addColorStop(0, 'rgba(255,240,170,.75)'); g.addColorStop(1, 'rgba(255,240,170,0)'); c.fillStyle = g; c.fillRect(sx(e.lane, e.z) - s, sy(float + h / 2, e.z) - s, s * 2, s * 2); }
-    if (e.kind === 'keg') drawKeg(c, e.lane, e.z, w, h); else spr(c, e.kind, e.lane, float, e.z, w, h); }
+    if (e.kind === 'keg') drawKeg(c, e.lane, e.z, w, h);
+    else if (e.kind === 'skater') sprT(c, 'skater', e.lane, 0, e.z, h, false, REDUCED ? 0 : Math.sin(G.t * 3 + e.lane) * 0.05);                                  // leaning from side to side as he rolls
+    else if (e.kind === 'patins') sprT(c, 'patins', e.lane, 0, e.z, h, !REDUCED && Math.floor(G.t * 2.4) % 2 === 1, REDUCED ? 0 : Math.sin(G.t * 2.4 * Math.PI) * 0.04);   // mirrored every stride: left skate, right skate
+    else spr(c, e.kind, e.lane, float, e.z, w, h); }
   c.globalAlpha = 1;
 }
 function drawSylva(c) {
@@ -465,28 +504,26 @@ function render() {
   const GAP = 16, first = Math.floor(G.dist / GAP) - 1;
   for (let i = first; i * GAP - G.dist < Z_FAR; i++) { const z = i * GAP - G.dist; if (z < -5) continue;
     if (i & 1) palms.push({ kind: 'palm', x: (MED0 + AVE0) / 2, z, flip: true, k: 0.66 }); else palms.push({ kind: 'palm', x: CAL0 - 0.7, z, flip: false });
-    if (h01(i) < 0.75) palms.push({ kind: 'umbrella', x: CAL0 - 1.6 - h01(i + 9) * 2.3, z: z + 5 + h01(i + 3) * 6, flip: h01(i + 5) < 0.5 });
-    if (h01(i + 20) < 0.45) palms.push({ kind: 'umbrella', x: CAL0 - 1.4 - h01(i + 29) * 2.6, z: z + 11 + h01(i + 23) * 4, flip: h01(i + 25) < 0.5 });
-    if (i % 3 === 0) { const kx = CAL0 + 1.4, kz = z + 8; palms.push({ kind: 'kiosk', x: kx, z: kz });
+    if (h01(i) < 0.75) palms.push({ kind: 'umbrella', x: CAL0 - 1.9 - h01(i + 9) * 1.5, z: z + 5 + h01(i + 3) * 6, flip: h01(i + 5) < 0.5 });
+    if (h01(i + 20) < 0.45) palms.push({ kind: 'umbrella', x: CAL0 - 1.9 - h01(i + 29) * 1.5, z: z + 11 + h01(i + 23) * 4, flip: h01(i + 25) < 0.5 });
+    if (i % 3 === 0) { const kx = CAL0 + 0.5, kz = z + 8; palms.push({ kind: 'kiosk', x: kx, z: kz });
       if (h01(i + 31) < 0.7) life(h01(i + 30) < 0.5 ? 'p_old' : 'p_old2', kx - 0.6, kz - 0.8, { sh: 0.5, flip: h01(i + 32) < 0.5 });                       // a customer at the counter
-      if (h01(i + 33) < 0.6) life('dog_sit', kx + 1.0, kz - 0.9, { sh: 0.4, flip: h01(i + 34) < 0.5 });                     // a dog waiting beside it
+      if (h01(i + 33) < 0.6) life('dog_sit', kx + 1.05, kz - 0.9, { sh: 0.4, flip: h01(i + 34) < 0.5 });                     // a dog waiting beside it
       if (h01(i + 35) < 0.65) life('gull', kx + (h01(i + 36) - 0.5) * 0.3, kz - 0.02, { y: 2.93, flip: h01(i + 36) < 0.5 }); }   // a gull on the thatch
-    if (h01(i + 37) < 0.55) { const px = CAL0 + 0.5 + h01(i + 39) * 1.5, pz0 = z + 1.5 + h01(i + 38) * 3, peck = k => REDUCED ? 0 : Math.max(0, Math.sin(G.t * 7 + i + k * 2)) * 0.22;   // pigeons pecking on the stones
+    if (h01(i + 37) < 0.55) { const px = CAL0 + 0.4 + h01(i + 39) * 0.9, pz0 = z + 1.5 + h01(i + 38) * 3, peck = k => REDUCED ? 0 : Math.max(0, Math.sin(G.t * 7 + i + k * 2)) * 0.22;   // pigeons pecking on the stones
       life('pigeon', px, pz0, { rot: peck(0) }); life('pigeon2', px + 0.42, pz0 + 0.35, { rot: -peck(1) }); if (h01(i + 40) < 0.5) life('pigeon', px - 0.4, pz0 + 0.6, { flip: true, rot: -peck(2) }); }
-    if (h01(i + 43) < 0.5) life('gull', CAL0 - 0.6 - h01(i + 44) * 2.5, z + 12.5 + h01(i + 45) * 2, { flip: h01(i + 46) < 0.5 }); }
+    if (h01(i + 43) < 0.5) life('gull', CAL0 - 0.45 - h01(i + 44) * 0.25, z + 12.5 + h01(i + 45) * 2, { flip: h01(i + 46) < 0.5 }); }
   const BG_ = 8, bf = Math.floor(G.dist / BG_) - 1;
   for (let i = bf; i * BG_ - G.dist < Z_FAR; i++) { const z = i * BG_ - G.dist + 2; if (z < -5) continue; const b = bldAt(i); palms.push({ kind: 'building', spr: b[0], w: b[1], h: b[2], x: AVE1 + 2.0 + b[1] / 2, z, flip: h01(i + 77) < 0.5 }); }
   // traffic drives the same way as Sylva, only slower, so she keeps overtaking it
   const CG = 26, rel = G.dist - G.t * 6, cf = Math.floor(rel / CG) - 1;
   for (let i = cf; i * CG - rel < Z_FAR; i++) { const z = i * CG - rel + h01(i + 41) * 12; if (z < -5 || h01(i + 51) < 0.25) continue; const car = CARS[Math.floor(h01(i + 61) * CARS.length)]; palms.push({ kind: 'car', spr: car[0], w: car[1], h: car[2], x: [3.8, 5.6, 7.4][Math.floor(h01(i + 71) * 3)], z }); }
-  // people and dogs on the promenade and the sand, each stream moving at its own pace; a walking bob and sway stand in for a walk cycle
-  const gait = (rate, ph, amp) => REDUCED ? null : { y: Math.abs(Math.sin(G.t * rate + ph)) * amp, rot: Math.sin(G.t * rate + ph) * 0.035 };
-  const stream = (gap, speed, seed, fn) => { const r = G.dist - G.t * speed; for (let i = Math.floor(r / gap) - 1; i * gap - r < Z_FAR; i++) { const z = i * gap - r + h01(i + seed) * gap * 0.6; if (z > -4) fn(i, z, k => h01(i * 1.7 + seed + k)); } };
-  stream(21, 1.3, 101, (i, z, h) => { if (h(1) < 0.8) life(['p_dog', 'p_dog2', 'p_old2', 'p_dog', 'p_old', 'p_dog2'][Math.floor(h(2) * 6)], CAL1 - 0.45 - h(3) * 0.9, z, Object.assign({ sh: 0.55, flip: h(4) < 0.5 }, gait(6.5, i, 0.05))); });      // strolling the same way as Sylva
-  stream(24, -1.2, 201, (i, z, h) => { if (h(1) < 0.8) life(['p_coco', 'p_surf', 'p_coco2', 'p_mate', 'p_surf2', 'p_coco'][Math.floor(h(2) * 6)], CAL1 - 0.4 - h(3) * 0.95, z, Object.assign({ sh: 0.55 }, gait(6, i, 0.05))); });   // coming the other way
-  stream(47, 4.2, 301, (i, z, h) => { if (h(1) < 0.85) life(h(2) < 0.5 ? 'p_jog' : 'p_jog2', CAL1 - 0.4 - h(3) * 0.5, z, Object.assign({ sh: 0.45 }, gait(11, i, 0.1))); });                                                 // joggers
-  stream(83, 3.0, 401, (i, z, h) => life('dog_run', CAL1 - 0.5 - h(3) * 0.7, z, Object.assign({ sh: 0.35 }, gait(14, i, 0.07))));                                                                  // a dog out on its own
-  stream(33, -0.8, 501, (i, z, h) => { if (h(1) < 0.75) life(h(2) < 0.5 ? 'p_mate' : h(2) < 0.75 ? 'p_surf' : 'p_surf2', CAL0 - 1.2 - h(3) * 2.6, z, Object.assign({ sh: 0.55, flip: h(4) < 0.5 }, gait(5, i, 0.04))); });      // drink sellers and surfers on the sand
+  // People and dogs. Everyone in a stream moves at the same pace and each stream keeps to its own strip, so nobody walks through anybody.
+  const stream = (gap, speed, seed, fn) => { const r = G.dist - G.t * speed; for (let i = Math.floor(r / gap) - 1; i * gap - r < Z_FAR; i++) { const z = i * gap - r + h01(i + seed) * gap * 0.55; if (z > -4) fn(i, z, k => h01(i * 1.7 + seed + k)); } };
+  stream(24, -1.2, 201, (i, z, h) => { if (h(1) < 0.8) life(['p_coco', 'p_surf', 'p_coco2', 'p_mate', 'p_surf2', 'p_coco'][Math.floor(h(2) * 6)], CAL1 - 0.35, z, { sh: 0.5, walk: [1.8, h(5), 0.05] }); });          // coming towards Sylva, beside the bike path
+  stream(21, 1.3, 101, (i, z, h) => { if (h(1) < 0.8) life(['p_dog', 'p_dog2', 'p_old2', 'p_dog', 'p_old', 'p_dog2'][Math.floor(h(2) * 6)], CAL1 - 1.2, z, { sh: 0.55, walk: [1.9, h(5), 0.05] }); });             // strolling the same way
+  stream(41, 4.2, 301, (i, z, h) => { if (h(1) < 0.85) { const n = ['p_jog', 'dog_run', 'p_jog2'][Math.floor(h(2) * 3)]; life(n, CAL1 - 2.05, z, { sh: 0.4, walk: n === 'dog_run' ? [4.6, h(5), 0.06] : [3, h(5), 0.1] }); } });   // runners, and a dog out on its own
+  stream(33, -0.8, 501, (i, z, h) => { if (h(1) < 0.75) life(h(2) < 0.5 ? 'p_mate' : h(2) < 0.75 ? 'p_surf' : 'p_surf2', SEA_X + 0.55, z, { sh: 0.5, walk: [1.6, h(5), 0.04] }); });                                // drink sellers and surfers along the water's edge
   // gulls cross the sky, flapping between two wing poses pinned at the beak; a hang glider drifts past high up
   for (let k = 0; k < 5; k++) { const v = 5 + h01(k + 0.5) * 3, pos = G.t * v + k * 23.7 + 9, cyc = Math.floor(pos / 70), u = pos - cyc * 70, dir = (k + cyc) % 2 ? 1 : -1, up = Math.floor(G.t * 6 + k * 1.3) % 2 === 0;
     palms.push({ kind: 'life', spr: up ? 'gull_up' : 'gull_dn', x: dir * (u - 35), y: 5.6 + h01(k * 3 + cyc + 1) * 4.5 + (REDUCED ? 0 : Math.sin(G.t * 1.3 + k) * 0.3), z: 14 + h01(k * 7 + cyc) * 52, h: up ? 1.62 : 1.18, ax: 1, ay: up ? 0.682 : 0.126, flip: dir < 0 }); }
