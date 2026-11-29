@@ -45,6 +45,20 @@ h2 { font-family: var(--display); font-weight: 400; font-size: 30px; margin: 0; 
 .big { font-family: var(--display); font-size: 52px; line-height: 1; color: var(--cream); font-variant-numeric: tabular-nums; }
 .tag { display: inline-block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: var(--green); border-radius: 999px; padding: 3px 10px; align-self: center; }
 .fine { font-size: 12px; color: var(--muted); margin: 0; }
+.hero { background: none; place-items: end center; padding-block: 12px 18px; overflow: hidden; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dock { min-width: 0; width: min(100%, 420px); display: flex; flex-direction: column; gap: 10px; align-items: stretch; text-align: center; }
+.chips { display: flex; gap: 8px; justify-content: center; min-width: 0; }
+.chip { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 4px; font-size: 15px; white-space: nowrap; font-weight: 900; padding: 3px 12px 3px 4px; border-radius: 999px; background: rgba(21, 16, 11, .82); border: 1.5px solid var(--line); }
+.chip canvas { width: 66px; height: 52px; margin: -6px 0; }
+.chip.ok { color: #8fe07c; border-color: #3d7a31; } .chip.no { color: #ff8d7a; border-color: #8a2f24; }
+.btn.play { font-size: 34px; min-height: 68px; border-radius: 18px; background: linear-gradient(180deg, #ffe07a, #f2b632 55%, #d9901a); box-shadow: 0 6px 0 #8f4f10, 0 10px 24px rgba(0, 0, 0, .45); letter-spacing: .02em; animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.035); } }
+@media (prefers-reduced-motion: reduce) { .btn.play { animation: none; } }
+.under { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.under .btn.ghost { flex: 0 0 auto; min-height: 40px; font-size: 14px; padding: 6px 16px; background: rgba(21, 16, 11, .82); }
+.under .fine { color: var(--cream); font-size: 14px; text-shadow: 0 1px 3px #000; }
+@media (orientation: landscape) and (max-height: 600px) { .hero { place-items: end start; padding-left: max(24px, env(safe-area-inset-left, 0px)); } .dock { width: min(48%, 380px); gap: 6px; } .btn.play { font-size: 26px; min-height: 52px; } }
 @media (max-height: 520px) { .card { padding: 12px 16px; gap: 8px; width: min(100%, 560px); } .logo b { font-size: 38px; } .logo span span { font-size: 20px; } .logo img { width: 170px; } .rule canvas { height: 54px; } .big { font-size: 38px; } }
 </style>
 
@@ -53,18 +67,12 @@ h2 { font-family: var(--display); font-weight: 400; font-size: 30px; margin: 0; 
   <span id="probe"></span>
   <button id="bPause" class="round" type="button" aria-label="Pausar" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="2" width="5" height="16" rx="1.5"/><rect x="12" y="2" width="5" height="16" rx="1.5"/></svg></button>
 
-  <section id="sTitle" class="sheet">
-    <div class="card">
-      <div class="eyebrow">Three Monkeys Beer apresenta</div>
-      <h1 class="logo"><img id="logoImg" src="logo.webp" alt="Queima de Estoque" hidden><span id="logoTxt"><b>Queima</b><span>de Estoque</span></span></h1>
-      <div class="rules">
-        <div class="rule ok"><canvas id="icoOk" width="192" height="152"></canvas><strong>Pegue</strong><small>as Three Monkeys</small></div>
-        <div class="rule no"><canvas id="icoNo" width="192" height="152"></canvas><strong>Deixe cair</strong><small>a cerveja de massa</small></div>
-      </div>
-      <p class="lead">Arraste o Sylva para os lados. Pegou a errada, perde uma vida.</p>
-      <button id="bPlay" class="btn" type="button">Jogar</button>
-      <div class="row"><button id="bSound" class="btn ghost" type="button">Som: ligado</button></div>
-      <p class="fine" id="best"></p>
+  <section id="sTitle" class="sheet hero">
+    <h1 class="sr">Queima de Estoque</h1>
+    <div class="dock">
+      <div class="chips"><span class="chip ok"><canvas id="icoOk" width="192" height="152"></canvas>Pegue</span><span class="chip no"><canvas id="icoNo" width="192" height="152"></canvas>Deixe cair</span></div>
+      <button id="bPlay" class="btn play" type="button">Jogar</button>
+      <div class="under"><button id="bSound" class="btn ghost" type="button">Som: ligado</button><span class="fine" id="best"></span></div>
     </div>
   </section>
 
@@ -150,7 +158,7 @@ const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); }
 
 /* ---------- images ---------- */
 const IMG_ATLAS = new Image(), IMG_BG = new Image(), IMG_LOGO = new Image(); let atlasOk = false, bgOk = false, logoOk = false;
-IMG_LOGO.onload = () => { logoOk = true; $('logoImg').hidden = false; $('logoTxt').hidden = true; }; IMG_LOGO.src = 'logo.webp';
+IMG_LOGO.onload = () => { logoOk = true; }; IMG_LOGO.src = 'logo.webp';
 IMG_ATLAS.onload = () => { atlasOk = true; drawIcons(); }; IMG_BG.onload = () => { bgOk = true; };
 IMG_ATLAS.src = 'sprites.webp'; IMG_BG.src = 'fundo.webp';
 function spr(c, k, x, y, w, h) { const r = ATLAS[k]; c.drawImage(IMG_ATLAS, r[0], r[1], r[2], r[3], x, y, w, h); }
@@ -413,7 +421,8 @@ function update(dt) {
     let li = 0; for (let i = 0; i < LEVELS.length; i++) if (G.t >= LEVELS[i].t) li = i;
     if (li !== G.li) { G.li = li; G.level = LEVELS[li]; G.rest = 1.5; say(LEVELS[li].name, 2.6); sfx.level(); }
     if (keys.l) { sylva.tx -= 900 * dt; G.moved += 900 * dt; } if (keys.r) { sylva.tx += 900 * dt; G.moved += 900 * dt; }
-  } else if (G.mode === 'title' || G.mode === 'over') botStep(dt, 520);
+  } else if (G.mode === 'title') { titleStep(dt); for (const p of parts) { p.life -= dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; } parts = parts.filter(p => p.life > 0); for (const p of pops) { p.life -= dt * 0.95; p.y -= 46 * dt; } pops = pops.filter(p => p.life > 0); return; }
+  else if (G.mode === 'over') botStep(dt, 520);
   if (G.botPlay) botStep(dt, G.botPlay);
   const px = sylva.x; sylva.tx = clamp(sylva.tx, view.pfL + SW * 0.42, view.pfR - SW * 0.42); sylva.x = sylva.tx;
   sylva.vx = lerp(sylva.vx, (sylva.x - px) / dt, Math.min(1, dt * 14)); sylva.lean = lerp(sylva.lean, clamp(sylva.vx / 2600, -0.13, 0.13), Math.min(1, dt * 12));
@@ -530,6 +539,7 @@ function drawHud(c) {
 }
 function render() {
   const c = ctx, s = view.s; c.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  if (G.mode === 'title') { drawTitle(c); return; }
   const sx = REDUCED ? 0 : (Math.random() - 0.5) * G.shake, sy = REDUCED ? 0 : (Math.random() - 0.5) * G.shake;
   c.save(); c.translate(sx, sy); c.scale(s, s); c.translate(0, -view.top);
   drawBg(c);
@@ -545,6 +555,80 @@ function render() {
   if (G.flash > 0) { const g = c.createRadialGradient(view.pw / 2, view.ph / 2, view.ph * 0.25, view.pw / 2, view.ph / 2, view.ph * 0.75); g.addColorStop(0, 'rgba(226,65,47,0)'); g.addColorStop(1, 'rgba(226,65,47,' + 0.55 * G.flash + ')'); c.fillStyle = g; c.fillRect(0, 0, view.pw, view.ph); }
   if (G.mode === 'play' || G.mode === 'paused') drawHud(c);
 }
+/* ---------- title scene: drawn in screen pixels ---------- */
+const TT = { items: [], t: 0, next: 0.6, squash: 0, hurt: 0, logoIn: 0 };
+const LIP0 = 68 / 577, LIP1 = 141 / 577, FRONT = {};
+// Only the front of the basket: its front lip starts exactly at row 68 of 577 in the art (measured), straight across. Copied to its own canvas so no row above leaks in when scaled.
+function basketFront(key) {
+  if (FRONT[key]) return FRONT[key]; const r = ATLAS[key], y0 = Math.round(r[3] * LIP0), y1 = Math.ceil(r[3] * LIP1), h = y1 - y0, cv = document.createElement('canvas'); cv.width = r[2]; cv.height = h;
+  cv.getContext('2d').drawImage(IMG_ATLAS, r[0], r[1] + y0, r[2], h, 0, 0, r[2], h);
+  return FRONT[key] = { cv, y0, h, H: r[3] };
+}
+const titleHop = t => REDUCED ? 0 : Math.abs(Math.sin(t * 3.2)) * 0.015, titleTilt = t => REDUCED ? 0 : Math.sin(t * 1.6) * 0.03;
+function titleLayout() {
+  const pw = view.pw, ph = view.ph, land = pw > ph * 1.15, L = {};
+  const dock = document.querySelector('#sTitle .dock'), dh = dock && !$('sTitle').hidden ? dock.getBoundingClientRect().height + 22 : 190;
+  if (land) { L.lw = Math.min(pw * 0.42, (ph - dh - 30) / 0.66, 540); L.lx = Math.min(pw * 0.26, 24 + Math.max(L.lw, 300) / 2); L.ly = 24 + L.lw * 0.33; L.sh = ph * 0.84; L.sx = pw * 0.7; L.sb = ph * 0.985; }
+  else { L.lw = Math.min(pw * 0.84, 520, (ph - dh) * 0.42); L.lx = pw / 2; L.ly = 22 + L.lw * 0.33; const top = 30 + L.lw * 0.7; L.sb = ph - dh; L.sh = Math.min(L.sb - top, pw * 1.2); L.sx = pw / 2; }
+  L.sw = L.sh * 261 / 577; L.rim = L.sb - L.sh + L.sh * 0.111; L.floor = 0.222; L.bx = L.sx + L.sh * 0.0125; L.bhw = L.sh * 0.19; return L;
+}
+function titleStep(dt) {
+  const L = titleLayout(); TT.t += dt; TT.squash = Math.max(0, TT.squash - dt * 5); TT.hurt = Math.max(0, TT.hurt - dt); TT.logoIn = Math.min(1, TT.logoIn + dt * 1.6);
+  TT.next -= dt;
+  if (TT.next <= 0) { TT.next = rr(0.42, 0.7); const tm = rng() < 0.7, def = tm ? TM[(rng() * TM.length) | 0] : MASS[(rng() * MASS.length) | 0], k = L.sh / SH, h = def.h * k * 0.85;
+    const w = tm ? h * ratio(def.k) : def.type === 'can' ? h * 0.45 : h * 0.26, x = tm ? L.bx + rr(-0.35, 0.35) * L.bhw : L.bx + (rng() < 0.5 ? -1 : 1) * (L.bhw + w * 0.3);
+    TT.items.push({ tm, def, x, y: -h, w, h, vy: L.sh * rr(1.0, 1.25), vx: 0, rot: rr(-0.3, 0.3), vr: rr(-1.5, 1.5), state: 'fall' }); }
+  for (const it of TT.items) {
+    if (it.state === 'in') {   // sinks into the basket and stays there, necks showing over the front lip
+      if (!it.rest) { it.ly += it.vl * dt; it.lx = lerp(it.lx, it.slot, Math.min(1, dt * 10)); it.rot = lerp(it.rot, it.tilt, Math.min(1, dt * 8)); if (it.ly + it.hk / 2 >= L.floor) { it.ly = L.floor - it.hk / 2; it.rest = true; } }
+      continue; }
+    if (it.state === 'fall') { it.y += it.vy * dt; it.rot += it.vr * dt;
+      const top = L.sb - L.sh * (1 + titleHop(performance.now() / 1000));
+      if (it.y + it.h * 0.42 >= top + L.sh * LIP0) { if (it.tm) { it.state = 'in'; TT.squash = 1; it.lx = (it.x - L.sx) / L.sh; it.ly = (it.y - top) / L.sh; it.hk = it.h / L.sh; it.wk = it.w / L.sh; it.vl = it.vy * 0.7 / L.sh;
+          it.slot = 0.0125 + rr(-0.5, 0.5) * 0.17; it.tilt = rr(-0.22, 0.22);
+          const inside = TT.items.filter(o => o.state === 'in' && o !== it); if (inside.length >= 5) inside[0].dead = true;
+          pop(it.x, L.rim - L.sh * 0.12, '+10', '#ffd23a', L.sh * 0.1, ''); pops[pops.length - 1].screen = true;
+          burst(it.x, L.rim, 10, { colors: ['#ffd23a', '#fff6c8', '#ffffff'], speed: 340, size: [4, 9], life: [0.3, 0.6], shape: 'star', g: 600, a0: -Math.PI, spread: Math.PI }); parts[parts.length - 1].screen = true; for (const p of parts.slice(-10)) p.screen = true; }
+        else { it.state = 'loose'; const away = it.x > L.bx ? 1 : -1; it.vx = away * rr(240, 380); it.vy = -rr(380, 520); it.vr = away * rr(6, 10); TT.hurt = 0.5; } } }
+    else { it.vy += 1800 * dt; it.x += it.vx * dt; it.y += it.vy * dt; it.rot += it.vr * dt; }
+    if (it.y > view.ph + 200 || it.x < -200 || it.x > view.pw + 200) it.dead = true;
+  }
+  TT.items = TT.items.filter(i => !i.dead);
+}
+function drawTitle(c) {
+  const pw = view.pw, ph = view.ph, L = titleLayout(), t = performance.now() / 1000, still = REDUCED;
+  // store behind, cover-fit and darkened at the edges
+  if (bgOk) { const k = Math.max(pw / IMG_BG.naturalWidth, ph / IMG_BG.naturalHeight) * 1.04, w = IMG_BG.naturalWidth * k, h = IMG_BG.naturalHeight * k; c.drawImage(IMG_BG, (pw - w) / 2, ph - h, w, h); }
+  else { c.fillStyle = '#5a4a3a'; c.fillRect(0, 0, pw, ph); }
+  const vg = c.createRadialGradient(L.bx, L.rim, L.sh * 0.2, L.bx, L.rim, Math.max(pw, ph) * 0.8); vg.addColorStop(0, 'rgba(40,10,0,0)'); vg.addColorStop(1, 'rgba(25,8,0,.72)'); c.fillStyle = vg; c.fillRect(0, 0, pw, ph);
+  // spotlight rays behind Sylva
+  c.save(); c.translate(L.bx, L.rim); c.rotate(still ? 0 : t * 0.15); const R = Math.max(pw, ph) * 1.2;
+  for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? 'rgba(255,196,40,.22)' : 'rgba(226,65,47,.16)'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, i / 16 * Math.PI * 2, (i + 0.5) / 16 * Math.PI * 2); c.closePath(); c.fill(); }
+  c.restore();
+  const gl = c.createRadialGradient(L.bx, L.rim, 0, L.bx, L.rim, L.sh * 0.75); gl.addColorStop(0, 'rgba(255,230,150,.55)'); gl.addColorStop(1, 'rgba(255,230,150,0)'); c.fillStyle = gl; c.fillRect(0, 0, pw, ph);
+  // Sylva, big, with a little hop
+  const sq = TT.squash * 0.08, hop = titleHop(t) * L.sh;
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(L.sx, L.sb - 2, L.sw * 0.45, L.sh * 0.03, 0, 0, 7); c.fill();
+  c.save(); c.translate(L.sx, L.sb - hop); c.rotate(titleTilt(t)); c.scale(1 + sq * 0.6, 1 - sq);
+  const key = TT.hurt > 0 ? 'sylva_hurt' : 'sylva';
+  if (atlasOk) spr(c, key, -L.sw / 2, -L.sh, L.sw, L.sh);
+  for (const it of TT.items) if (it.state === 'in') { c.save(); c.translate(it.lx * L.sh, (it.ly - 1) * L.sh); c.rotate(it.rot); drawProduct(c, it.def, true, it.wk * L.sh, it.hk * L.sh, false); c.restore(); }
+  if (atlasOk) { const f = basketFront(key); c.drawImage(f.cv, -L.sw / 2, -L.sh + L.sh * f.y0 / f.H, L.sw, L.sh * f.h / f.H); }
+  c.restore();
+  for (const it of TT.items) if (it.state !== 'in') { c.save(); c.translate(it.x, it.y); c.rotate(it.rot); drawProduct(c, it.def, it.tm, it.w, it.h, false); c.restore(); }
+  // logo: drops in, then breathes
+  if (logoOk) { const e = 1 - Math.pow(1 - TT.logoIn, 3), bounce = TT.logoIn < 1 ? Math.sin(TT.logoIn * Math.PI) * 0.12 : 0, pulse = still ? 1 : 1 + Math.sin(t * 2.4) * 0.025,
+      lw = L.lw * (pulse + bounce), lh = lw * IMG_LOGO.naturalHeight / IMG_LOGO.naturalWidth;
+    c.save(); c.translate(L.lx, lerp(-L.lw, L.ly, e)); c.rotate(still ? -0.03 : -0.03 + Math.sin(t * 1.3) * 0.02); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 24; c.shadowOffsetY = 10;
+    c.drawImage(IMG_LOGO, -lw / 2, -lh / 2, lw, lh); c.restore(); }
+  else { c.textAlign = 'center'; c.fillStyle = '#ffd23a'; c.font = '400 ' + Math.round(L.lw * 0.16) + 'px ' + F; c.fillText('QUEIMA DE ESTOQUE', L.lx, L.ly); }
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(Math.max(11, L.lw * 0.028)) + 'px ' + FU; c.fillStyle = 'rgba(248,238,214,.92)'; c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 6;
+  c.fillText('THREE MONKEYS BEER APRESENTA', L.lx, Math.max(12, L.ly - L.lw * 0.4)); c.shadowBlur = 0;
+  // effects in screen space
+  for (const p of parts) if (p.screen) { c.globalAlpha = clamp(p.life / p.max * 1.6, 0, 1); c.fillStyle = p.color; c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? p.size * 0.45 : p.size, a = i / 10 * Math.PI * 2; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.restore(); }
+  for (const p of pops) if (p.screen) { c.globalAlpha = clamp(p.life * 2.2, 0, 1); c.font = '400 ' + p.size + 'px ' + F; c.lineWidth = 6; c.strokeStyle = 'rgba(21,16,11,.9)'; c.strokeText(p.text, p.x, p.y); c.fillStyle = p.color; c.fillText(p.text, p.x, p.y); }
+  c.globalAlpha = 1;
+}
 function drawIcons() {   // the two rule pictures of the title card
   const a = $('icoOk').getContext('2d'), b = $('icoNo').getContext('2d'); a.clearRect(0, 0, 192, 152); b.clearRect(0, 0, 192, 152);
   [[TM[0], 44, 0.95], [TM[10], 96, 0.86], [TM[5], 150, 0.8]].forEach(([d, x, k]) => { const h = d.h * 0.72 * k, w = h * ratio(d.k); a.save(); a.translate(x, 80); a.rotate((x - 96) / 400); drawProduct(a, d, true, w, h); a.restore(); });
@@ -556,7 +640,7 @@ function show(id) { for (const k of ['sTitle', 'sPause', 'sOver']) $(k).hidden =
 function start() { audioInit(); reset('play'); show(null); musicInit(); sfx.click(); last = performance.now(); }
 function pause() { if (G.mode !== 'play') return; G.mode = 'paused'; show('sPause'); musicSync(); $('bResume').focus(); }
 function resume() { if (G.mode !== 'paused') return; G.mode = 'play'; show(null); last = performance.now(); musicSync(); }
-function home() { reset('title'); show('sTitle'); $('best').textContent = save.best ? 'Recorde: ' + fmt(save.best) + ' pontos' : 'Progresso salvo só neste aparelho.'; musicSync(); }
+function home() { reset('title'); TT.items = []; TT.logoIn = 0; show('sTitle'); $('best').textContent = save.best ? 'Recorde: ' + fmt(save.best) + ' pontos' : 'Recorde salvo neste aparelho'; musicSync(); }
 function gameOver() {
   G.mode = 'over'; G.level = DEMO; G.frenzy = 0; G.rest = 1; sfx.over(); const nb = G.score > save.best; if (nb) { save.best = G.score; persist(); }
   $('oScore').textContent = fmt(G.score); $('oCaught').textContent = fmt(G.caught); $('oCrates').textContent = fmt(G.crates); $('oStreak').textContent = fmt(G.bestStreak); $('oBest').textContent = fmt(save.best); $('newBest').hidden = !nb;
