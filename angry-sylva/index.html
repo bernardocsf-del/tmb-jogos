@@ -73,6 +73,8 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 /* levels */
 .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #app.tall .levels{grid-template-columns:repeat(3,1fr)}
+#app.short .levels{grid-template-columns:repeat(6,1fr);gap:6px}
+#app.short .lv .nm{font-size:10px}
 #app.short .lv{min-height:58px;padding:5px 4px}
 #app.short .lv .n{font-size:19px}
 .lv{background:var(--ink);border:2px solid var(--gold-deep);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px}
@@ -334,6 +336,50 @@ const LEVELS = [
       b.can(1396, t, 2); b.contract(1588, t); b.can(1780, t, 3);
       let t3; [1492, 1684].forEach(x => { t3 = b.shelf(x, t2, 164, 106); }); b.keg(1492, t2); b.can(1684, t2, 4);
       const t4 = b.shelf(1588, t3, 164, 100, 'metal', 'wood'); b.contract(1588, t3); b.can(1588, t4, 0);
+  } },
+  { name: 'Muro duplo', birds: 5, par: 3, tip: 'Dois muros de aço. O segundo esconde o barril.', build(b) {
+      b.metal(1280, GY, 34, 150); b.metal(1280, GY - 150, 34, 110);
+      const t = b.shelf(1470, GY, 190, 114); b.can(1430, GY, 0); b.can(1510, GY, 3); b.contract(1470, t);
+      b.metal(1650, GY, 34, 150);
+      const u = b.shelf(1850, GY, 200, 116, 'metal', 'wood'), u2 = b.shelf(1850, u, 186, 110); b.keg(1850, GY); b.can(1810, u, 2); b.can(1890, u, 4); b.contract(1850, u2);
+  } },
+  { name: 'Arranha-céu', birds: 5, par: 3, tip: 'Cinco andares atrás de um muro. A base é de aço.', build(b) {
+      b.metal(1370, GY, 34, 150); b.metal(1370, GY - 150, 34, 110);
+      const f1 = b.shelf(1580, GY, 214, 118, 'metal', 'metal'), f2 = b.shelf(1580, f1, 200, 112), f3 = b.shelf(1580, f2, 188, 110, 'metal', 'wood'), f4 = b.shelf(1580, f3, 176, 108), f5 = b.shelf(1580, f4, 164, 104);
+      b.can(1540, GY, 4); b.can(1620, GY, 1); b.contract(1580, f1); b.can(1540, f2, 2); b.can(1620, f2, 0); b.contract(1580, f3); b.can(1580, f4, 3); b.can(1580, f5, 1);
+      b.keg(1800, GY); b.box(1960, GY, 62, 56); b.box(1960, GY - 56, 62, 56); b.can(1960, GY - 112, 4);
+  } },
+  { name: 'A ponte', birds: 4, par: 3, tip: 'A ponte se apoia em duas torres de aço.', build(b) {
+      const l = b.shelf(1380, GY, 170, 150, 'metal', 'wood'); b.shelf(1760, GY, 170, 150, 'metal', 'wood');
+      const br = b.wood(1570, l, 330, 22);
+      b.can(1380, GY, 2); b.can(1760, GY, 4); b.contract(1570, GY); b.keg(1930, GY);
+      b.can(1500, br, 0); b.contract(1570, br); b.can(1640, br, 1);
+      b.can(1316, l, 3); b.can(1824, l, 0);
+  } },
+  { name: 'Depósito de caixas', birds: 5, par: 3, tip: 'Papelão cai fácil. O aço lá atrás, não.', build(b) {
+      for (const x of [1340, 1404, 1468, 1532]) b.box(x, GY, 62, 56);
+      for (const x of [1372, 1436, 1500]) b.box(x, GY - 56, 62, 56);
+      for (const x of [1404, 1468]) b.box(x, GY - 112, 62, 56);
+      b.can(1404, GY - 168, 0); b.can(1468, GY - 168, 2); b.can(1210, GY, 1);
+      const m = b.shelf(1800, GY, 210, 118, 'metal', 'metal'), m2 = b.shelf(1800, m, 196, 110, 'metal', 'wood');
+      b.contract(1756, GY); b.keg(1846, GY); b.can(1760, m, 3); b.can(1840, m, 4); b.contract(1800, m2);
+  } },
+  { name: 'Caixa-forte', birds: 5, par: 3, tip: 'Tudo de aço. Os barris são a chave.', build(b) {
+      b.metal(1290, GY, 34, 150); b.metal(1290, GY - 150, 34, 110);
+      const v = b.shelf(1620, GY, 250, 124, 'metal', 'metal'); b.contract(1572, GY); b.contract(1668, GY);
+      const v2 = b.shelf(1620, v, 214, 116, 'metal', 'wood'); b.keg(1620, v); b.can(1580, v2, 2); b.can(1660, v2, 0);
+      b.keg(1800, GY);
+      b.box(1960, GY, 62, 56); b.box(1960, GY - 56, 62, 56); b.can(1960, GY - 112, 3);
+  } },
+  { name: 'O império', birds: 6, par: 4, build(b) {
+      b.metal(1180, GY, 34, 150); b.metal(1180, GY - 150, 34, 110);
+      const a = b.shelf(1340, GY, 176, 116), a2 = b.shelf(1340, a, 168, 110, 'metal', 'wood'), a3 = b.shelf(1340, a2, 160, 104);
+      b.can(1340, GY, 0); b.contract(1340, a); b.can(1340, a2, 2); b.can(1340, a3, 4);
+      const k = b.shelf(1640, GY, 240, 122, 'metal', 'metal'), k2 = b.shelf(1640, k, 210, 112, 'metal', 'wood');
+      b.keg(1594, GY); b.contract(1690, GY); b.can(1600, k, 1); b.can(1680, k, 3); b.contract(1640, k2);
+      const c = b.shelf(1940, GY, 176, 116, 'metal', 'wood'), c2 = b.shelf(1940, c, 168, 110), c3 = b.shelf(1940, c2, 160, 104, 'metal', 'wood');
+      b.keg(1940, GY); b.can(1940, c, 0); b.contract(1940, c2); b.can(1940, c3, 2);
+      b.keg(1790, GY);
   } },
 ];
 
