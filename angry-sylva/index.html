@@ -941,11 +941,12 @@ function tintedCan(color) {
 function roundShade(c, x, y, w, h) { const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, 'rgba(0,0,0,.3)'); g.addColorStop(0.3, 'rgba(255,255,255,.12)'); g.addColorStop(0.55, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.34)'); c.fillStyle = g; c.fillRect(x, y, w, h); }
 // The gantry is scenery behind the shelves: its top (beam and hooks) and its feet keep their shape, the posts stretch to reach the ground.
 function drawGantry(c, d) {
-  if (!sprOk()) return; const r = ATLAS.gantry, s = d.w / r[2], tH = Math.round(r[3] * 0.36), fH = Math.round(r[3] * 0.14), top = d.hookY - r[3] * 0.30 * s, x0 = d.x - d.w / 2;
-  const foot = GY + 3 - fH * s;   // the base plates sit on the grass line, like everything else standing on the ground
-  c.fillStyle = 'rgba(0,0,0,.2)'; for (const fx of [0.103, 0.897]) { c.beginPath(); c.ellipse(x0 + fx * d.w, GY + 3, 0.13 * d.w, 6, 0, 0, 7); c.fill(); }
-  c.drawImage(IMG_ATLAS, r[0], r[1] + tH, r[2], r[3] - tH - fH, x0, top + tH * s - 0.5, d.w, foot + 6 - (top + tH * s - 0.5));   // posts run into the feet: no gap
-  c.drawImage(IMG_ATLAS, r[0], r[1] + r[3] - fH, r[2], fH, x0, foot, d.w, fH * s);
+  // Seen from the front like every other piece: the base plate shows only its front face (no top view with bolts), the posts stretch down into it.
+  if (!sprOk()) return; const r = ATLAS.gantry, s = d.w / r[2], tH = Math.round(r[3] * 0.36), pB = Math.round(r[3] * 0.86), fT = 358, top = d.hookY - r[3] * 0.30 * s, x0 = d.x - d.w / 2;
+  const fH = (r[3] - fT) * s, foot = GY + 3 - fH;
+  c.fillStyle = 'rgba(0,0,0,.2)'; for (const fx of [0.103, 0.897]) { c.beginPath(); c.ellipse(x0 + fx * d.w, GY + 3, 0.12 * d.w, 5, 0, 0, 7); c.fill(); }
+  c.drawImage(IMG_ATLAS, r[0], r[1] + tH, r[2], pB - tH, x0, top + tH * s - 0.5, d.w, foot + 2 - (top + tH * s - 0.5));
+  c.drawImage(IMG_ATLAS, r[0], r[1] + fT, r[2], r[3] - fT, x0, foot, d.w, fH);
   c.drawImage(IMG_ATLAS, r[0], r[1], r[2], tH, x0, top, d.w, tH * s);
 }
 // A chain drawn as repeated links from A to B; a broken one hangs a short stub from its hook.
