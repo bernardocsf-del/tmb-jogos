@@ -107,7 +107,7 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 const $ = id => document.getElementById(id);
 const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
 // Sprites rendered in Canva, packed into one sheet published next to the page.
-const ATLAS = {"run":[0,0,340,561],"jump":[342,0,443,536],"slide":[787,0,503,402],"hop":[1292,0,148,253],"malt":[1442,0,215,246],"water":[1659,0,144,213],"yeast":[1805,0,163,258],"cap":[0,563,300,277],"crate":[302,563,229,192],"keg":[533,563,178,206],"palm":[713,563,306,555],"kiosk":[1021,563,251,273],"umbrella":[1274,563,196,250],"truck":[1472,563,194,254],"building":[1668,563,223,556],"b1":[0,1121,442,849],"b2":[444,1121,411,486],"b3":[857,1121,511,376],"b4":[1370,1121,460,961],"b5":[0,2084,348,457],"taxi":[350,2084,295,255],"hatch":[647,2084,221,214],"bus":[870,2084,329,340]};
+const ATLAS = {"run":[0,0,340,561],"jump":[342,0,443,536],"slide":[787,0,503,402],"hop":[1292,0,148,253],"malt":[1442,0,215,246],"water":[1659,0,144,213],"yeast":[1805,0,163,258],"cap":[0,563,300,277],"crate":[302,563,229,192],"keg":[533,563,178,206],"palm":[713,563,306,555],"kiosk":[1021,563,251,273],"umbrella":[1274,563,196,250],"truck":[1472,563,194,254],"building":[1668,563,223,556],"b1":[0,1121,442,849],"b2":[444,1121,411,486],"b3":[857,1121,511,376],"b4":[1370,1121,460,961],"b5":[0,2084,348,457],"bike":[350,2084,138,382],"taxi":[490,2084,295,255],"hatch":[787,2084,221,214],"bus":[1010,2084,329,340]};
 const IMG = new Image(); IMG.src = 'sprites.webp';
 const BG = new Image(); BG.src = 'fundo.webp';
 const ok = im => im.complete && im.naturalWidth > 0;
@@ -124,7 +124,7 @@ const SPEED0 = 15, SPEED1 = 31, RAMP = 1400;           // start and top speed (m
 const JUMP_V = 10.2, GRAV = 30, SLIDE_T = 0.62;
 const INGR = ['malt', 'hop', 'water', 'yeast'];
 const INGR_NAME = { malt: 'Malte', hop: 'Lúpulo', water: 'Água', yeast: 'Levedura' };
-const SIZE = { crate: [1.0, 0.84], keg: [0.78, 0.9], truck: [1.04, 1.36], cap: [0.46, 0.425], malt: [0.62, 0.7], hop: [0.44, 0.75], water: [0.46, 0.68], yeast: [0.46, 0.72] };
+const SIZE = { crate: [1.0, 0.84], keg: [0.78, 0.9], truck: [1.04, 1.36], bike: [0.68, 1.88], cap: [0.46, 0.425], malt: [0.62, 0.7], hop: [0.44, 0.75], water: [0.46, 0.68], yeast: [0.46, 0.72] };
 
 /* ---------- save ---------- */
 const KEY = 'subway-sylva-v1';
@@ -191,6 +191,10 @@ function spawnRow(z) {
     if (full) capsLine(pick(lanes), 3);
   } else if (r < 0.34 + hard * 0.14) {                                        // a wall of crates: jump it
     lanes.forEach(l => add('crate', l)); capsArc(pick(lanes));
+  } else if (r < 0.46 + hard * 0.2) {                                         // a delivery cyclist with a crate of beer, always in the middle lane: go around
+    add('bike', 0); free = [-1, 1];
+    if (Math.random() < 0.3 + hard * 0.3) { const l = free.splice((Math.random() * 2) | 0, 1)[0]; add(Math.random() < 0.5 ? 'crate' : 'keg', l); }
+    if (Math.random() < 0.75) capsLine(pick(free), 4);
   } else {
     const n = Math.random() < 0.45 + hard * 0.35 ? 2 : 1;                     // one or two blocked lanes
     for (let i = 0; i < n; i++) { const l = free.splice((Math.random() * free.length) | 0, 1)[0]; add(i === 0 && Math.random() < 0.14 + hard * 0.3 ? 'truck' : Math.random() < 0.5 ? 'crate' : 'keg', l); }   // at most one truck per row, so the way out is never more than one lane away
@@ -250,7 +254,7 @@ function update(dt) {
     e.z -= step; if (e.hit || e.z > 0.75 || e.z < -0.75) continue;
     if (e.kind === 'banner') { const inLane = e.span === 3 || Math.abs(P.x - e.lane) < 0.55; if (inLane && P.slide <= 0) { e.hit = true; die(); } continue; }
     if (Math.abs(P.x - e.lane) > 0.55) continue;
-    if (e.kind === 'truck') { e.hit = true; die(); continue; }                       // too tall to jump: go around
+    if (e.kind === 'truck' || e.kind === 'bike') { e.hit = true; die(); continue; }                       // too tall to jump: go around
     if (e.kind === 'crate' || e.kind === 'keg') { if (P.y < 0.6) { e.hit = true; die(); } continue; }
     if (P.y + 0.9 >= (e.lift || 0) && P.y <= (e.lift || 0) + 1.0) { e.hit = true; e.gone = true; collect(e); }
   }
@@ -407,7 +411,7 @@ function drawEnt(c, e) {
   else if (e.kind === 'kiosk') spr(c, 'kiosk', e.x, 0, e.z, 2.9, 3.15);
   else if (e.kind === 'building') spr(c, e.spr, e.x, 0, e.z, e.w, e.h, e.flip);
   else if (e.kind === 'car') { shadow(c, e.x, e.z, e.w * 0.95, 0.25); spr(c, e.spr, e.x, 0, e.z, e.w, e.h); }
-  else { const [w, h] = SIZE[e.kind], solid = e.kind === 'crate' || e.kind === 'keg' || e.kind === 'truck', float = solid ? 0 : 0.3 + (e.lift || 0) + (REDUCED ? 0 : Math.sin(G.t * 5 + e.z * 0.4) * 0.06);
+  else { const [w, h] = SIZE[e.kind], solid = e.kind === 'crate' || e.kind === 'keg' || e.kind === 'truck' || e.kind === 'bike', float = solid ? 0 : 0.3 + (e.lift || 0) + (REDUCED ? 0 : Math.sin(G.t * 5 + e.z * 0.4) * 0.06);
     shadow(c, e.lane, e.z, w * 0.9, solid ? 0.25 : 0.13);
     if (e.ingr) { const s = view.u * pz(e.z), g = c.createRadialGradient(sx(e.lane, e.z), sy(float + h / 2, e.z), 0, sx(e.lane, e.z), sy(float + h / 2, e.z), s * 0.75); g.addColorStop(0, 'rgba(255,240,170,.75)'); g.addColorStop(1, 'rgba(255,240,170,0)'); c.fillStyle = g; c.fillRect(sx(e.lane, e.z) - s, sy(float + h / 2, e.z) - s, s * 2, s * 2); }
     if (e.kind === 'keg') drawKeg(c, e.lane, e.z, w, h); else spr(c, e.kind, e.lane, float, e.z, w, h); }
