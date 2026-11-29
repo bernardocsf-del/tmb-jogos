@@ -177,6 +177,7 @@ function reset() {
   Object.assign(P, { lane: 0, x: 0, y: 0, vy: 0, slide: 0, stride: 0, dead: 0 }); ents = []; fx = []; pops = [];
 }
 
+const BIKE_V = 5;   // the delivery cyclist pedals ahead at this speed, so Sylva closes in on him more slowly than on fixed obstacles
 /* ---------- spawning: one "row" of things every few metres ---------- */
 function spawnRow(z) {
   const hard = clamp(G.dist / RAMP, 0, 1), lanes = [-1, 0, 1], r = Math.random(); G.rowN++;
@@ -186,7 +187,12 @@ function spawnRow(z) {
   const capsArc = lane => { const top = JUMP_V * JUMP_V / (2 * GRAV); for (let k = -2; k <= 2; k++) { const t = k * 0.14; add('cap', lane, t * G.speed, { lift: Math.max(0, top - GRAV * t * t / 2 - 0.25) }); } };
   let free = lanes.slice();
   if (G.rowN <= 2) { capsLine(pick(lanes)); return; }                        // a gentle start
-  if (r < 0.2 + hard * 0.1) {                                                 // banner: slide under it
+  if (ents.some(e => e.kind === 'bike' && !e.hit && e.z > -1)) {             // a cyclist is on the path and will ride through this row: keep the middle lane clear and one side open
+    free = [-1, 1];
+    if (r < 0.25) add('banner', 0, 0, { span: 3, lane: 0 });
+    else { const l = free.splice((Math.random() * 2) | 0, 1)[0]; add(Math.random() < 0.5 ? 'crate' : 'keg', l); }
+    if (Math.random() < 0.75) capsLine(pick(free), 4);
+  } else if (r < 0.2 + hard * 0.1) {                                          // banner: slide under it
     const full = Math.random() < 0.35 + hard * 0.3; add('banner', 0, 0, { span: full ? 3 : 1, lane: full ? 0 : pick(lanes) });
     if (full) capsLine(pick(lanes), 3);
   } else if (r < 0.34 + hard * 0.14) {                                        // a wall of crates: jump it
@@ -197,7 +203,7 @@ function spawnRow(z) {
     if (Math.random() < 0.75) capsLine(pick(free), 4);
   } else {
     const n = Math.random() < 0.45 + hard * 0.35 ? 2 : 1;                     // one or two blocked lanes
-    for (let i = 0; i < n; i++) { const l = free.splice((Math.random() * free.length) | 0, 1)[0]; add(i === 0 && Math.random() < 0.14 + hard * 0.3 ? 'truck' : Math.random() < 0.5 ? 'crate' : 'keg', l); }   // at most one truck per row, so the way out is never more than one lane away
+    for (let i = 0; i < n; i++) { const l = free.splice((Math.random() * free.length) | 0, 1)[0]; add(Math.random() < 0.5 ? 'crate' : 'keg', l); }
     if (Math.random() < 0.75) capsLine(pick(free), 4);
   }
   if (G.rowN % 3 === 0) {                                                     // an ingredient, preferably one still missing
@@ -251,7 +257,7 @@ function update(dt) {
   if (P.slide > 0) P.slide -= dt;
   while (G.dist + Z_FAR >= G.nextRow) { spawnRow(G.nextRow - G.dist); G.nextRow += Math.max(13, G.speed * 0.95) + rand(0, 5); }
   for (const e of ents) {
-    e.z -= step; if (e.hit || e.z > 0.75 || e.z < -0.75) continue;
+    e.z -= e.kind === 'bike' ? step * (1 - BIKE_V / G.speed) : step; if (e.hit || e.z > 0.75 || e.z < -0.75) continue;
     if (e.kind === 'banner') { const inLane = e.span === 3 || Math.abs(P.x - e.lane) < 0.55; if (inLane && P.slide <= 0) { e.hit = true; die(); } continue; }
     if (Math.abs(P.x - e.lane) > 0.55) continue;
     if (e.kind === 'truck' || e.kind === 'bike') { e.hit = true; die(); continue; }                       // too tall to jump: go around
