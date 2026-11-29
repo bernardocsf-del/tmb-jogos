@@ -579,7 +579,7 @@ function ignite(o) {
   const p = o.body.position; popups.push({ x: p.x, y: p.y - 40, text: 'CO₂!', life: 55, max: 55, color: '#d9f2ff' }); addScore(MATS.co2.score, p.x, p.y - 70, '#fff');
 }
 function breakChain(ch, x, y) {
-  if (ch.broken) return; ch.broken = true; Composite.remove(engine.world, ch.c); sfx.chain(); Sleeping.set(ch.o.body, false);
+  if (ch.broken) return; ch.broken = true; Composite.remove(engine.world, ch.c); sfx.chain(); for (const q of objs) if (!q.dead) Sleeping.set(q.body, false);   // wake everything: what was resting on the shelf must fall with it
   burst(x, y, 10, { colors: ['#fff6c8', '#ffd54a', '#c9ced6'], speed: 5, size: [2, 5], life: [12, 26], shape: 'dot', g: 0.15 });
   burst(x, y, 4, { colors: ['#9aa4b2', '#6b7582'], speed: 3.5, size: [6, 10], life: [30, 50], shape: 'rect', g: 0.3 });
   addScore(250, x, y, '#fff', 'Corrente! ');
@@ -659,6 +659,10 @@ function calm() {
 function step() {
   G.t++;
   Engine.update(engine, STEP);
+  // Matter only wakes a sleeping body when something hits it, so a body whose support moves away would stay floating: wake whatever touches a moving body.
+  for (const o of objs) { const a = o.body; if (o.dead || a.isSleeping || a.isStatic || a.speed < 1.2) continue;
+    for (const q of objs) { const z = q.body; if (q === o || q.dead || !z.isSleeping) continue;
+      if (z.bounds.min.x < a.bounds.max.x + 8 && z.bounds.max.x > a.bounds.min.x - 8 && z.bounds.min.y < a.bounds.max.y + 8 && z.bounds.max.y > a.bounds.min.y - 8) Sleeping.set(z, false); } }
   if (killQ.length) { for (const o of killQ) Composite.remove(engine.world, o.body); killQ.length = 0; objs = objs.filter(o => !o.dead); for (const o of objs) Sleeping.set(o.body, false); }
   let guard = 0; while (boomQ.length && guard++ < 12) { const e = boomQ.shift(); explode(e.x, e.y);
     if (killQ.length) { for (const o of killQ) Composite.remove(engine.world, o.body); killQ.length = 0; objs = objs.filter(o => !o.dead); } }
@@ -938,8 +942,10 @@ function roundShade(c, x, y, w, h) { const g = c.createLinearGradient(x, 0, x + 
 // The gantry is scenery behind the shelves: its top (beam and hooks) and its feet keep their shape, the posts stretch to reach the ground.
 function drawGantry(c, d) {
   if (!sprOk()) return; const r = ATLAS.gantry, s = d.w / r[2], tH = Math.round(r[3] * 0.36), fH = Math.round(r[3] * 0.14), top = d.hookY - r[3] * 0.30 * s, x0 = d.x - d.w / 2;
-  c.drawImage(IMG_ATLAS, r[0], r[1] + tH, r[2], r[3] - tH - fH, x0, top + tH * s - 0.5, d.w, GY - fH * s - (top + tH * s) + 1);
-  c.drawImage(IMG_ATLAS, r[0], r[1] + r[3] - fH, r[2], fH, x0, GY - fH * s + 4, d.w, fH * s);
+  const foot = GY + 3 - fH * s;   // the base plates sit on the grass line, like everything else standing on the ground
+  c.fillStyle = 'rgba(0,0,0,.2)'; for (const fx of [0.103, 0.897]) { c.beginPath(); c.ellipse(x0 + fx * d.w, GY + 3, 0.13 * d.w, 6, 0, 0, 7); c.fill(); }
+  c.drawImage(IMG_ATLAS, r[0], r[1] + tH, r[2], r[3] - tH - fH, x0, top + tH * s - 0.5, d.w, foot + 6 - (top + tH * s - 0.5));   // posts run into the feet: no gap
+  c.drawImage(IMG_ATLAS, r[0], r[1] + r[3] - fH, r[2], fH, x0, foot, d.w, fH * s);
   c.drawImage(IMG_ATLAS, r[0], r[1], r[2], tH, x0, top, d.w, tH * s);
 }
 // A chain drawn as repeated links from A to B; a broken one hangs a short stub from its hook.
@@ -1141,7 +1147,7 @@ function frame(now) {
 new ResizeObserver(resize).observe(stage); addEventListener('orientationchange', () => setTimeout(resize, 200));
 $('logo-img').addEventListener('error', e => { const f = document.createElement('span'); f.className = 'fallback'; f.textContent = 'ANGRY SYLVA'; e.target.replaceWith(f); });
 soundLabel(); buildLevel(0); resize(); cam.x = camTarget(); requestAnimationFrame(frame);
-window.__sylva = { G, cam, view, music: () => music, objs: () => objs, chains: () => chains, ignite: o => ignite(o), step: () => step(), launch: () => launch(), start: startLevel, levels: LEVELS.length,
+window.__sylva = { G, cam, view, music: () => music, objs: () => objs, chains: () => chains, breakChain: ch => breakChain(ch, ch.ax, ch.ay), ignite: o => ignite(o), step: () => step(), launch: () => launch(), start: startLevel, levels: LEVELS.length,
   sim(level, shots) { startLevel(level); let si = 0, guard = 0;
     while (G.mode === 'play' && guard++ < 30000) { const b = G.bird;
       if (b && b.state === 'ready') { if (si >= shots.length) break; const [dx, dy, tb] = shots[si++]; b.pull = { x: dx, y: dy }; b.x = SX + dx; b.y = SY + dy; b.state = 'drag'; launch(); b.turboAt = tb || 0; }
