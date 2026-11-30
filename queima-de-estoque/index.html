@@ -222,6 +222,7 @@ function reset(mode) {
 }
 // on a wide screen the drop is shorter, so it falls slower: the time to react stays the same as upright
 const fallK = () => (RIM - view.top + 60) / (RIM + 60);
+const BFLOOR = FLOOR - SH + SH * 0.215;   // inside bottom of the basket
 const mult = () => { let m = 1; for (let i = 0; i < STREAKS.length; i++) if (G.streak >= STREAKS[i]) m = i + 1; return m; };
 
 /* ---------- size ---------- */
@@ -278,7 +279,7 @@ function spawnTick(dt) {
 
 /* ---------- what happens to a bottle ---------- */
 function grab(it) {
-  it.state = 'in'; it.t = 0; it.slot = rr(-44, 44);
+  it.state = 'in'; it.t = 0; it.slot = rr(-40, 40);
   if (G.mode !== 'play') return;
   if (it.selo) { G.frenzy = 6; G.gold = 1; G.score += 50; say('Reposição Three Monkeys!', 6); pop(it.x, RIM - 60, '+50', '#ffd23a', 46, 'Só cai Three Monkeys!'); sfx.frenzy(); burst(it.x, RIM, 26, { colors: ['#ffd23a', '#fff6c8', '#d9ad45'], speed: 420, size: [5, 11], life: [0.4, 0.9], shape: 'star', g: 500 }); return; }
   const m0 = mult(); G.streak++; if (G.streak > G.bestStreak) G.bestStreak = G.streak; const m = mult(), pts = 10 * m;
@@ -373,7 +374,7 @@ function stepItems(dt) {
     it.t += dt;
     if (it.state === 'in') {   // sinking into the basket
       it.x = lerp(it.x, bx + it.slot, Math.min(1, dt * 16)); it.y += Math.max(360, it.vy) * dt; it.rot *= 0.9;
-      if (it.y - it.h * 0.5 > RIM - 34 || it.t > 0.4) { it.dead = true; if (!it.selo) { stack.push({ def: it.def, slot: it.slot, w: it.w, h: it.h, rot: rr(-0.18, 0.18) }); if (stack.length > 4) stack.shift(); } }
+      if (it.y + it.h * 0.5 >= BFLOOR || it.t > 0.5) { it.dead = true; if (!it.selo) { stack.push({ def: it.def, slot: it.slot, w: it.w, h: it.h, rot: it.rot }); if (stack.length > 4) stack.shift(); } }
       continue;
     }
     const b0 = it.y + it.h * 0.42;
@@ -496,16 +497,18 @@ function drawItem(c, it) {
 function drawSylva(c) {
   const bx = sylva.x + BASK_OFF, t = performance.now() / 1000, idle = REDUCED ? 0 : Math.sin(t * 5) * 0.006, sq = sylva.squash * 0.07;
   c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(sylva.x, FLOOR + 2, SW * 0.42, 13, 0, 0, 7); c.fill();
-  // bottles already in the basket peek over the rim (and show through the holes)
-  c.save(); c.translate(sylva.x, FLOOR); c.rotate(sylva.lean); c.translate(-sylva.x, -FLOOR);
-  c.save(); c.beginPath(); c.rect(bx - 130, RIM - 120, 260, 120 + BASK_DEPTH); c.clip();
-  for (const s of stack) { c.save(); c.translate(bx + s.slot, RIM - 30 + s.h / 2); c.rotate(s.rot); drawProduct(c, s.def, true, s.w, s.h, false); c.restore(); }
-  for (const it of items) if (it.state === 'in') drawItem(c, it);
-  c.restore(); c.restore();
+  const key = sylva.hurt > 0 ? 'sylva_hurt' : 'sylva';
+  c.save(); if (G.inv > 0 && !REDUCED && Math.floor(G.inv * 12) % 2 === 0) c.globalAlpha = 0.6;
   c.save(); c.translate(sylva.x, FLOOR); c.rotate(sylva.lean); c.scale(1 + sq * 0.6, 1 - sq + idle);
-  if (G.inv > 0 && !REDUCED && Math.floor(G.inv * 12) % 2 === 0) c.globalAlpha = 0.6;
-  if (atlasOk) spr(c, sylva.hurt > 0 ? 'sylva_hurt' : 'sylva', -SW / 2, -SH, SW, SH);
+  if (atlasOk) spr(c, key, -SW / 2, -SH, SW, SH);
   else { c.fillStyle = '#5a3620'; rrect(c, -SW / 2 + 20, -SH + 110, SW - 40, SH - 110, 30); c.fill(); c.fillStyle = '#e2412f'; rrect(c, -BASK_HW + BASK_OFF, -SH, BASK_HW * 2, BASK_DEPTH, 10); c.fill(); }
+  c.restore();
+  // the beers inside the basket: over its back wall, then the front of the basket is drawn again over them
+  c.save(); c.translate(sylva.x, FLOOR); c.rotate(sylva.lean); c.translate(-sylva.x, -FLOOR);
+  for (const s of stack) { c.save(); c.translate(bx + s.slot, BFLOOR - s.h / 2); c.rotate(s.rot); drawProduct(c, s.def, true, s.w, s.h, false); c.restore(); }
+  for (const it of items) if (it.state === 'in') drawItem(c, it);
+  c.restore();
+  if (atlasOk) { const f = basketFront(key); c.save(); c.translate(sylva.x, FLOOR); c.rotate(sylva.lean); c.scale(1 + sq * 0.6, 1 - sq + idle); c.drawImage(f.cv, -SW / 2, -SH + SH * f.y0 / f.H, SW, SH * f.h / f.H); c.restore(); }
   c.restore();
 }
 function drawParts(c) {
